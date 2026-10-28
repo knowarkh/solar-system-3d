@@ -19,18 +19,18 @@ Ces fiches détaillent les concepts clés de notre stack, les compromis techniqu
 
 | N° | Fiche Technique | Thématique | Statut |
 | :---: | :--- | :--- | :---: |
-| **01** | [Socle Applicatif Vite, React 19 & TypeScript Strict](./tech/01-vite-react-typescript-socle-ultra-leger.md) | Frontend & Socle | ✅ Terminé |
-| **02** | [Three.js, React Three Fiber (R3F) & Utilitaires Drei](./tech/02-threejs-react-three-fiber-r3f-drei.md) | Moteur 3D Déclaratif | ✅ Terminé |
-| **03** | [Optimisations WebGL & Framerate 60 FPS Mobile](./tech/03-rendu-webgl-optimisations-mobile-60fps.md) | Performance GPU & Mobile | ✅ Terminé |
-| **04** | [State Management avec Zustand & Synchronisation 2D/3D](./tech/04-state-management-zustand-sync-ui-3d.md) | Gestion d'État Réactive | ✅ Terminé |
-| **05** | [Caméra Cinématique, CameraControls & Mode Carousel](./tech/05-camera-cinematique-camera-controls-transitions.md) | Caméra & Transitions 3D | ✅ Terminé |
-| **06** | [Double Système d'Échelles (Logarithmique vs Proportions Réelles)](./tech/06-double-systeme-echelles-logarithmique-vs-reel.md) | Cartographie & Échelles | ✅ Terminé |
-| **07** | [Gestion des Gestes Mobiles, Touch-Action & Pointer-Events](./tech/07-gestion-gestes-tactiles-touch-action-pointer-events.md) | Ergonomie Tactile Mobile | ✅ Terminé |
-| **08** | [Trajectoires Vectorielles, Splines Catmull-Rom & Line2](./tech/08-trajectoires-vectorielles-splines-catmullrom-line2.md) | Rendu Vectoriel & Orbites | ✅ Terminé |
-| **09** | [Module de Suivi des Missions Spatiales (Passé, Présent, Futur)](./tech/09-module-missions-spatiales-historiques-presentes-futures.md) | Exploration Spatiale & 3D | ✅ Terminé |
-| **10** | [Fiches d'Identité Bottom-Sheet & Satellites Naturels](./tech/10-fiches-identite-bottom-sheet-et-satellites.md) | UI Mobile-First & Lunes | ✅ Terminé |
-| **11** | [Supabase Storage (CDN Assets) & Table PostgreSQL Missions](./tech/11-supabase-storage-cdn-et-postgresql-missions.md) | Backend & CDN d'Assets | ✅ Terminé |
-| **12** | [Déploiement Vercel Edge, Budget de Performance & Chunks Rollup](./tech/12-deploiement-vercel-edge-et-budget-performance.md) | Déploiement & Web Vitals | ✅ Terminé |
+| **01** | [Socle Applicatif Vite, React 19 & TypeScript Strict](./tech/01-vite-react-typescript-socle-ultra-leger.md) | Frontend & Socle | ✅ Implémenté (Sprint 1) |
+| **02** | [Three.js, React Three Fiber (R3F) & Utilitaires Drei](./tech/02-threejs-react-three-fiber-r3f-drei.md) | Moteur 3D Déclaratif | ✅ Implémenté (Sprint 1) |
+| **03** | [Optimisations WebGL & Framerate 60 FPS Mobile](./tech/03-rendu-webgl-optimisations-mobile-60fps.md) | Performance GPU & Mobile | ✅ Implémenté (Sprint 1) |
+| **04** | [State Management avec Zustand & Synchronisation 2D/3D](./tech/04-state-management-zustand-sync-ui-3d.md) | Gestion d'État Réactive | ✅ Implémenté (Sprint 1) |
+| **05** | [Caméra Cinématique, CameraControls & Mode Carousel](./tech/05-camera-cinematique-camera-controls-transitions.md) | Caméra & Transitions 3D | ⏳ Sprint 2 |
+| **06** | [Double Système d'Échelles (Logarithmique vs Proportions Réelles)](./tech/06-double-systeme-echelles-logarithmique-vs-reel.md) | Cartographie & Échelles | ✅ Implémenté (Sprint 1) |
+| **07** | [Gestion des Gestes Mobiles, Touch-Action & Pointer-Events](./tech/07-gestion-gestes-tactiles-touch-action-pointer-events.md) | Ergonomie Tactile Mobile | ✅ Implémenté (Sprint 1) |
+| **08** | [Trajectoires Vectorielles, Splines Catmull-Rom & Line2](./tech/08-trajectoires-vectorielles-splines-catmullrom-line2.md) | Rendu Vectoriel & Orbites | ✅ Implémenté (Sprint 1) |
+| **09** | [Module de Suivi des Missions Spatiales (Passé, Présent, Futur)](./tech/09-module-missions-spatiales-historiques-presentes-futures.md) | Exploration Spatiale & 3D | ⏳ Sprint 3 |
+| **10** | [Fiches d'Identité Bottom-Sheet & Satellites Naturels](./tech/10-fiches-identite-bottom-sheet-et-satellites.md) | UI Mobile-First & Lunes | ⏳ Sprint 4 |
+| **11** | [Supabase Storage (CDN Assets) & Table PostgreSQL Missions](./tech/11-supabase-storage-cdn-et-postgresql-missions.md) | Backend & CDN d'Assets | ⏳ Sprint 4 |
+| **12** | [Déploiement Vercel Edge, Budget de Performance & Chunks Rollup](./tech/12-deploiement-vercel-edge-et-budget-performance.md) | Déploiement & Web Vitals | ✅ Implémenté (Sprint 1) |
 
 ---
 
