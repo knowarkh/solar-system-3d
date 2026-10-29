@@ -1,12 +1,14 @@
 // src/components/canvas/Sun.tsx
-import { useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
 import { useFrame } from '@react-three/fiber';
 import { SUN_DATA } from '../../data/planets';
 import { getVisualRadius, calculateRotationSpeed } from '../../utils/scale';
 import { useSolarStore } from '../../store/solarStore';
+import { registerCelestialBody, unregisterCelestialBody } from '../../utils/celestialRegistry';
 
 export function Sun() {
+  const sunGroupRef = useRef<THREE.Group>(null!);
   const meshRef = useRef<THREE.Mesh>(null!);
   const glowRef = useRef<THREE.Mesh>(null!);
   
@@ -19,6 +21,15 @@ export function Sun() {
   const radius = getVisualRadius(SUN_DATA.radiusKm, true, scaleMode);
   const rotSpeed = calculateRotationSpeed(SUN_DATA.rotationPeriodHours, timeSpeed);
 
+  useEffect(() => {
+    if (sunGroupRef.current) {
+      registerCelestialBody('sun', sunGroupRef.current);
+    }
+    return () => {
+      unregisterCelestialBody('sun');
+    };
+  }, []);
+
   useFrame((_, delta) => {
     if (!isPaused && meshRef.current) {
       meshRef.current.rotation.y += delta * rotSpeed;
@@ -29,10 +40,10 @@ export function Sun() {
       const scale = 1 + Math.sin(time) * 0.02;
       glowRef.current.scale.set(scale, scale, scale);
     }
-  });
+  }, -3);
 
   return (
-    <group position={[0, 0, 0]}>
+    <group ref={sunGroupRef} position={[0, 0, 0]}>
       {/* Source lumineuse ponctuelle centrale illuminant toutes les planètes */}
       <pointLight
         color="#FFF6D5"

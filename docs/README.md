@@ -23,7 +23,7 @@ Ces fiches détaillent les concepts clés de notre stack, les compromis techniqu
 | **02** | [Three.js, React Three Fiber (R3F) & Utilitaires Drei](./tech/02-threejs-react-three-fiber-r3f-drei.md) | Moteur 3D Déclaratif | ✅ Implémenté (Sprint 1) |
 | **03** | [Optimisations WebGL & Framerate 60 FPS Mobile](./tech/03-rendu-webgl-optimisations-mobile-60fps.md) | Performance GPU & Mobile | ✅ Implémenté (Sprint 1) |
 | **04** | [State Management avec Zustand & Synchronisation 2D/3D](./tech/04-state-management-zustand-sync-ui-3d.md) | Gestion d'État Réactive | ✅ Implémenté (Sprint 1) |
-| **05** | [Caméra Cinématique, CameraControls & Mode Carousel](./tech/05-camera-cinematique-camera-controls-transitions.md) | Caméra & Transitions 3D | ⏳ Sprint 2 |
+| **05** | [Caméra Cinématique, CameraControls & Mode Carousel](./tech/05-camera-cinematique-camera-controls-transitions.md) | Caméra & Transitions 3D | ✅ Implémenté (Sprint 2) |
 | **06** | [Double Système d'Échelles (Logarithmique vs Proportions Réelles)](./tech/06-double-systeme-echelles-logarithmique-vs-reel.md) | Cartographie & Échelles | ✅ Implémenté (Sprint 1) |
 | **07** | [Gestion des Gestes Mobiles, Touch-Action & Pointer-Events](./tech/07-gestion-gestes-tactiles-touch-action-pointer-events.md) | Ergonomie Tactile Mobile | ✅ Implémenté (Sprint 1) |
 | **08** | [Trajectoires Vectorielles, Splines Catmull-Rom & Line2](./tech/08-trajectoires-vectorielles-splines-catmullrom-line2.md) | Rendu Vectoriel & Orbites | ✅ Implémenté (Sprint 1) |

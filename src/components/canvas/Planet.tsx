@@ -1,5 +1,5 @@
 // src/components/canvas/Planet.tsx
-import { useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
 import { useFrame } from '@react-three/fiber';
 import { Billboard, Text } from '@react-three/drei';
@@ -11,6 +11,7 @@ import {
   calculateRotationSpeed,
 } from '../../utils/scale';
 import { useSolarStore } from '../../store/solarStore';
+import { registerCelestialBody, unregisterCelestialBody } from '../../utils/celestialRegistry';
 
 // Fonction d'angle initial déterministe et pure (conforme React 19)
 function getInitialAngle(id: string): number {
@@ -42,6 +43,15 @@ export function Planet({ planet }: PlanetProps) {
   const orbitDistance = getVisualOrbitDistance(planet.orbitDistanceMillionKm, scaleMode);
   const axialTiltRad = (planet.axialTiltDeg * Math.PI) / 180;
 
+  useEffect(() => {
+    if (planetGroupRef.current) {
+      registerCelestialBody(planet.id, planetGroupRef.current);
+    }
+    return () => {
+      unregisterCelestialBody(planet.id);
+    };
+  }, [planet.id]);
+
   useFrame((_, delta) => {
     if (!planetGroupRef.current) return;
 
@@ -65,7 +75,7 @@ export function Planet({ planet }: PlanetProps) {
       const z = Math.sin(angleRef.current) * orbitDistance;
       planetGroupRef.current.position.set(x, 0, z);
     }
-  });
+  }, -3);
 
   return (
     <group ref={planetGroupRef}>
