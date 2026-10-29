@@ -89,13 +89,24 @@ VITE_SUPABASE_ANON_KEY=votre-cle-anon-publique
 ```bash
 npm run dev
 ```
-Ouvrez [http://localhost:5173](http://localhost:5173) dans votre navigateur (ou accédez-y depuis votre smartphone via l'IP de votre réseau local).
+Ouvrez [http://localhost:5173](http://localhost:5173) dans votre navigateur.
+
+> [!TIP]
+> **Cas particulier : Chromebook / Googlebook (Crostini) & Tests sur smartphone en Wi-Fi**  
+> Si vous développez sur un **Chromebook / Googlebook** (environnement Linux conteneurisé Crostini) ou si vous souhaitez prévisualiser le rendu 3D directement sur un **smartphone** connecté au même réseau Wi-Fi, le serveur Vite doit être exposé sur toutes les interfaces réseau (`0.0.0.0`) :
+> ```bash
+> npm run dev:host
+> # ou directement :
+> npm run dev -- --host
+> ```
+> Vite fournira alors l'adresse locale (`localhost`) et l'adresse IP réseau (ex. `http://10.x.x.x:5173/` ou `http://192.168.x.x:5173/`) permettant au navigateur ChromeOS ou à votre smartphone d'accéder immédiatement à l'atlas 3D.
 
 ---
 
 ## 📋 Scripts Disponibles
 
-- `npm run dev` : Lance le serveur de développement local avec rechargement à chaud (HMR).
+- `npm run dev` : Lance le serveur de développement local (`localhost`).
+- `npm run dev:host` : Lance le serveur avec exposition réseau (`--host`), recommandé sur Chromebook/Crostini et pour tester sur smartphone via le Wi-Fi.
 - `npm run build` : Vérifie le typage TypeScript et compile le bundle optimisé pour Vercel.
 - `npm run lint` : Contrôle la conformité du code avec ESLint.
 - `npm run preview` : Prévisualise le build de production localement.

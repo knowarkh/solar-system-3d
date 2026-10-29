@@ -59,4 +59,5 @@ export interface CelestialBody {
 ## 4. Pièges Fréquents & Bonnes Pratiques
 1. **Éviter les re-renders de l'arbre 3D :** React ne doit jamais re-rendre l'intégralité du composant `<Canvas>` lorsque l'utilisateur interagit avec l'UI 2D.
 2. **Arborescence découplée :** Séparer hermétiquement la logique de la scène 3D (`src/components/canvas/`) de la surcouche UI 2D (`src/components/ui/`).
+3. **Développement sur Chromebook (Crostini) & Tests sur smartphone en Wi-Fi :** Par défaut, Vite écoute sur l'adresse de bouclage locale `localhost` (`127.0.0.1`). Dans l'environnement conteneurisé de ChromeOS (Crostini) ou pour tester le framerate 60 FPS directement sur un smartphone connecté au même réseau local, il est nécessaire d'exposer le serveur sur toutes les interfaces (`0.0.0.0`) via `npm run dev:host` (ou `npm run dev -- --host`). Cela permet d'accéder à l'application via l'IP du conteneur/réseau local (ex. interface virtuelle `enp0s13`).
 
