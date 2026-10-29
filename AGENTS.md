@@ -12,8 +12,12 @@ Développer un **atlas spatial 3D temps réel interactif, mobile-first et pédag
 ## 🛠️ Commandes Clés du Projet
 
 ```bash
-# Lancement de l'environnement de développement local
+# Lancement de l'environnement de développement local standard
 npm run dev
+
+# Lancement avec exposition réseau (Chromebook/Googlebook/Crostini & tests smartphone sur LAN)
+npm run dev:host
+# ou : npm run dev -- --host
 
 # Vérification du typage statique et build de production (Vite)
 npm run build
