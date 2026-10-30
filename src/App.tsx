@@ -3,6 +3,7 @@ import { SolarCanvas } from './components/canvas/SolarCanvas';
 import { Header } from './components/ui/Header';
 import { TimeControls } from './components/ui/TimeControls';
 import { PlanetQuickBar } from './components/ui/PlanetQuickBar';
+import { GestureHint } from './components/ui/GestureHint';
 
 export default function App() {
   return (
@@ -15,12 +16,15 @@ export default function App() {
         {/* En-tête : Titre, commutateur d'échelles & visibilité des orbites */}
         <Header />
 
+        {/* Indication gestuelle fantôme au premier chargement */}
+        <GestureHint />
+
         {/* Espace central libre laissant passer 100% des interactions tactiles vers la 3D */}
         <div className="flex-1" />
 
         {/* Pied de page : Commandes temporelles & Sélecteur rapide tactile des planètes */}
-        <footer className="p-3 sm:p-6 flex flex-col gap-3 max-w-5xl mx-auto w-full">
-          <div className="flex items-center justify-between gap-2 flex-wrap">
+        <footer className="p-2 sm:p-5 flex flex-col gap-2 max-w-5xl mx-auto w-full">
+          <div className="flex items-center justify-between gap-2">
             <TimeControls />
           </div>
           <PlanetQuickBar />

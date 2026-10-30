@@ -1,130 +1,72 @@
-# Fiche Tech 10 : Fiches d'Identité Bottom-Sheet & Satellites Naturels 🪐📜
+# Fiche Tech 10 : Fiches d'Identité Bottom-Sheet, Échelles Relatives & Immersion UX 🪐📜
 
 ## 1. Ergonomie Mobile : Pourquoi une Modale Centrée est Inappropriée
 Sur une application web de cartographie 3D sur smartphone, afficher une fenêtre modale centrée classique présente deux défauts majeurs :
 1. **Elle obstrue totalement l'astre en cours d'observation**, rompant le contact visuel direct avec le rendu WebGL.
 2. **Elle oblige l'utilisateur à étirer le pouce** tout en haut de l'écran pour atteindre la croix de fermeture ("X").
 
-La solution ergonomique recommandée par le cahier des charges est un **tiroir rétractable bas d'écran (*bottom-sheet*)**, manipulable à une seule main par simple glissement vers le bas (*swipe-to-dismiss*).
+La solution ergonomique retenue est un **tiroir tactile rétractable bas d'écran (*bottom-sheet*) à double état**, manipulable à une seule main au creux du pouce (*thumb-zone*) :
 
 ```
 ┌──────────────────────────────────────────┐
 │                                          │
 │             🪐 Planète 3D                │
-│       (Parfaitement visible en haut)     │
+│       (Libre et visible à 85%)           │
 │                                          │
 ├──────────────────────────────────────────┤
-│ ── [Poignée tactile de rétractation] ──  │
-│ 🪐 SATURNE                              │
-│ Diamètre : 116 460 km | Masse : 95.2 M⊕  │
-│ Lunes majeures : Titan, Encelade...      │
-│ Fait marquant : Ses anneaux d'eau...     │
+│ 🔵 MARS  [Tellurique]  0.53× 🌍  1.52 UA │ <- Mode "Peek" compact (par défaut)
+├──────────────────────────────────────────┤
+│ ✨ Anecdote didactique                   │
+│ 📊 Grille télémétrique relative (g, UA)  │ <- Mode "Déplié" (à la demande)
 └──────────────────────────────────────────┘
 ```
 
 ---
 
-## 2. Rendu Hiérarchique des Satellites Naturels (Lunes)
-Lors de la mise au point sur un corps céleste, ses lunes principales apparaissent à l'échelle autour de lui :
-- **Terre :** La Lune (diamètre ~3 474 km).
-- **Jupiter :** Ganymède (la plus grande lune du système solaire), Europe (océan sous-glaciaire), Io (volcanisme extrême), Callisto.
-- **Saturne :** Titan (seule lune avec une atmosphère dense), Encelade (geysers de glace).
+## 2. Pédagogie Immédiate : Les Comparaisons "vs Terre"
 
-### Architecture du Groupe 3D Hiérarchique dans R3F :
+Pour le grand public et les élèves, les chiffres astronomiques bruts (ex: rayon de 69 911 km ou distance de 778,6 M km) manquent d'ancrage intuitif.  
+L'architecture de données intègre un objet comparatif `earthComparison` dans chaque corps céleste :
+- **Rayon relatif :** `11.0× la Terre` (Jupiter), `0.38×` (Mercure).
+- **Distance en Unités Astronomiques (UA) :** 1 UA = distance Terre-Soleil (149.6M km). Ex: Mars = `1.52 UA`, Neptune = `30.0 UA`.
+- **Gravité de surface normalisée :** En fraction de `g` (9.81 m/s²). Ex: Terre = `1.0 g`, Mars = `0.38 g` (38%), Jupiter = `2.53 g`.
+- **Révolution formulée en langage clair :** *"88 jours"* pour Mercure, *"11,86 ans"* pour Jupiter.
+
+Dans le carousel horizontal, un séparateur didactique matérialise visuellement la **Ceinture d'astéroïdes** entre Mars (dernière planète tellurique) et Jupiter (première géante gazeuse).
+
+---
+
+## 3. Immersion Graphique & Dynamic Theme Tinting
+
+Pour renforcer l'immersion sans surcharger le GPU :
+1. **Teinte dynamique de l'UI (*Accent Tinting*) :**  
+   L'enveloppe de la fiche applique dynamiquement la couleur spectrale signature de l'astre ciblé (ocre pour Mars `#C1440E`, doré pour Saturne `#F4D06F`, etc.) sur les bordures et les halos de projection (`box-shadow: 0 16px 36px -12px ${accentColor}25`).
+2. **Mode Plein Écran Natif (Fullscreen API) :**  
+   Bascule de l'en-tête vers le mode immersif complet sans barre d'adresse ni onglet.
+3. **Indicateur de geste au premier lancement (`GestureHint`) :**  
+   Un toast discret d'onboarding s'affiche au démarrage pour guider le premier geste (*Glissez pour pivoter • Pincez pour zoomer • Touchez un astre*), s'estompant automatiquement après la première interaction tactile et mémorisé en `sessionStorage`.
+
+---
+
+## 4. Structure Technique du Composant `PlanetQuickBar`
+
+Le composant gère l'état déplié via un état pur React 19 sans effet en cascade :
+
 ```tsx
-// src/components/canvas/CelestialGroup.tsx
-export function CelestialGroup({ planet }: { planet: CelestialBody }) {
-  return (
-    <group position={planet.currentPosition}>
-      {/* Astre principal */}
-      <mesh>
-        <sphereGeometry args={[planet.radius, 32, 32]} />
-        <meshStandardMaterial map={planet.texture} />
-      </mesh>
+// src/components/ui/PlanetQuickBar.tsx
+const [expandedPlanetId, setExpandedPlanetId] = useState<string | null>(null);
 
-      {/* Satellites naturels orbitant dans le repère local de la planète */}
-      {planet.moons?.map((moon) => (
-        <MoonOrbit key={moon.id} moon={moon} parentRadius={planet.radius} />
-      ))}
-    </group>
-  );
-}
+// L'état déplié est purement dérivé de l'astre actuellement sélectionné
+const isExpanded = activeBody !== null && expandedPlanetId === activeBody.id;
+
+const toggleExpanded = () => {
+  setExpandedPlanetId(isExpanded ? null : (activeBody?.id ?? null));
+};
 ```
 
 ---
 
-## 3. Structure du Composant Bottom-Sheet Rétractable
-
-```tsx
-// src/components/ui/PlanetBottomSheet.tsx
-import { useSolarStore } from '../../store/solarStore';
-import { PLANETS_DATA } from '../../data/planets';
-import { ChevronDown, Globe, Thermometer, Orbit, Sparkles } from 'lucide-react';
-
-export function PlanetBottomSheet() {
-  const selectedPlanetId = useSolarStore((state) => state.selectedPlanetId);
-  const isOpen = useSolarStore((state) => state.isBottomSheetOpen);
-  const setOpen = useSolarStore((state) => state.setBottomSheetOpen);
-
-  if (!isOpen || !selectedPlanetId) return null;
-
-  const planet = PLANETS_DATA.find((p) => p.id === selectedPlanetId);
-  if (!planet) return null;
-
-  return (
-    <div
-      className="w-full max-w-lg mx-auto bg-slate-900/90 backdrop-blur-md border border-slate-700/60 
-                 rounded-t-3xl p-5 text-white shadow-2xl transition-transform duration-300 pointer-events-auto"
-    >
-      {/* Poignée de rétractation */}
-      <div 
-        onClick={() => setOpen(false)}
-        className="w-12 h-1.5 bg-slate-500/50 rounded-full mx-auto mb-3 cursor-pointer"
-      />
-
-      <div className="flex justify-between items-center mb-3">
-        <div>
-          <h2 className="text-2xl font-bold tracking-tight text-sky-400">{planet.name}</h2>
-          <p className="text-xs text-slate-400 uppercase tracking-widest">{planet.type}</p>
-        </div>
-        <button 
-          onClick={() => setOpen(false)} 
-          className="p-2 rounded-full hover:bg-slate-800 text-slate-400"
-        >
-          <ChevronDown size={20} />
-        </button>
-      </div>
-
-      {/* Grille de métriques physiques */}
-      <div className="grid grid-cols-2 gap-2 text-xs mb-4">
-        <div className="bg-slate-800/60 p-2.5 rounded-xl border border-slate-700/40 flex items-center gap-2">
-          <Globe size={16} className="text-sky-400" />
-          <div>
-            <span className="text-slate-400 block">Diamètre</span>
-            <span className="font-semibold">{planet.radiusKm * 2} km</span>
-          </div>
-        </div>
-        <div className="bg-slate-800/60 p-2.5 rounded-xl border border-slate-700/40 flex items-center gap-2">
-          <Orbit size={16} className="text-amber-400" />
-          <div>
-            <span className="text-slate-400 block">Période orbitale</span>
-            <span className="font-semibold">{planet.orbitalPeriodDays} j</span>
-          </div>
-        </div>
-      </div>
-
-      {/* Fait marquant pédagogique */}
-      <div className="bg-sky-950/40 border border-sky-800/40 p-3 rounded-xl flex items-start gap-2 text-xs text-sky-200">
-        <Sparkles size={16} className="text-sky-400 shrink-0 mt-0.5" />
-        <p>{planet.funFact}</p>
-      </div>
-    </div>
-  );
-}
-```
-
----
-
-## 4. Pièges Fréquents (Gotchas)
-1. **Conflit de geste (*Gesture ambiguity*) :** L'utilisateur doit pouvoir faire défiler le contenu de la fiche si celle-ci contient un long texte sans que le premier millimètre de mouvement ne ferme le tiroir. L'action de fermeture ne doit s'activer que sur la poignée supérieure ou sur un glissement vers le bas lorsque le scroll interne est déjà à zéro (`scrollTop === 0`).
-
+## 5. Pièges Évités (Gotchas & Bonnes Pratiques)
+1. **Encombrement de la 3D :** Laisser le mode "Peek" actif par défaut permet d'admirer la planète en mouvement sans qu'elle soit cachée derrière un pavé de texte.
+2. **Anti-pattern `setState` synchrone dans un `useEffect` :** Ne jamais appeler `setIsExpanded(false)` dans un effet observant `selectedPlanetId`. L'état dérivé `expandedPlanetId === selectedPlanetId` garantit un repli instantané lors du changement d'astre sans déclencher de second render en cascade.
+3. **Safe Areas Mobile :** Intégration de `env(safe-area-inset-bottom)` dans la classe `.safe-area-container` pour éviter que le carousel ne chevauche la barre gestuelle d'accueil d'iOS/Android.

@@ -1,19 +1,43 @@
 // src/components/ui/PlanetQuickBar.tsx
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useSolarStore } from '../../store/solarStore';
 import { PLANETS_DATA, SUN_DATA } from '../../data/planets';
-import { ChevronLeft, ChevronRight, Orbit, X, Thermometer } from 'lucide-react';
+import type { BodyCategory } from '../../types/solar';
+import {
+  ChevronLeft,
+  ChevronRight,
+  ChevronUp,
+  ChevronDown,
+  Orbit,
+  X,
+  Thermometer,
+  Compass,
+  Scale,
+  Sparkles,
+  Layers,
+} from 'lucide-react';
+
+const ALL_BODIES = [SUN_DATA, ...PLANETS_DATA];
 
 export function PlanetQuickBar() {
   const selectedPlanetId = useSolarStore((state) => state.selectedPlanetId);
   const setSelectedPlanetId = useSolarStore((state) => state.setSelectedPlanetId);
+  const togglePause = useSolarStore((state) => state.togglePause);
+  const toggleShowOrbits = useSolarStore((state) => state.toggleShowOrbits);
+
+  // État dérivé pur : l'astre déplié correspond à l'identifiant stocké (zéro setState dans un useEffect)
+  const [expandedPlanetId, setExpandedPlanetId] = useState<string | null>(null);
 
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const buttonRefs = useRef<Map<string, HTMLButtonElement>>(new Map());
 
-  const allBodies = [SUN_DATA, ...PLANETS_DATA];
-  const activeIndex = allBodies.findIndex((b) => b.id === selectedPlanetId);
-  const activeBody = activeIndex !== -1 ? allBodies[activeIndex] : null;
+  const activeIndex = ALL_BODIES.findIndex((b) => b.id === selectedPlanetId);
+  const activeBody = activeIndex !== -1 ? ALL_BODIES[activeIndex] : null;
+
+  const isExpanded = activeBody !== null && expandedPlanetId === activeBody.id;
+  const toggleExpanded = () => {
+    setExpandedPlanetId(isExpanded ? null : (activeBody?.id ?? null));
+  };
 
   // Auto-scroll pour centrer le bouton de l'astre sélectionné dans le carousel
   useEffect(() => {
@@ -23,7 +47,6 @@ export function PlanetQuickBar() {
         btn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
       }
     } else {
-      // Défilement vers le bouton Vue Globale si désélectionné
       const globalBtn = buttonRefs.current.get('global-view');
       if (globalBtn) {
         globalBtn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
@@ -31,66 +54,153 @@ export function PlanetQuickBar() {
     }
   }, [selectedPlanetId]);
 
-  // Navigation séquentielle (planète précédente / suivante)
+  // Navigation séquentielle (astre précédent / suivant)
   const handlePrev = () => {
     if (activeIndex === -1 || activeIndex === 0) {
-      setSelectedPlanetId(allBodies[allBodies.length - 1].id);
+      setSelectedPlanetId(ALL_BODIES[ALL_BODIES.length - 1].id);
     } else {
-      setSelectedPlanetId(allBodies[activeIndex - 1].id);
+      setSelectedPlanetId(ALL_BODIES[activeIndex - 1].id);
     }
   };
 
   const handleNext = () => {
-    if (activeIndex === -1 || activeIndex === allBodies.length - 1) {
-      setSelectedPlanetId(allBodies[0].id);
+    if (activeIndex === -1 || activeIndex === ALL_BODIES.length - 1) {
+      setSelectedPlanetId(ALL_BODIES[0].id);
     } else {
-      setSelectedPlanetId(allBodies[activeIndex + 1].id);
+      setSelectedPlanetId(ALL_BODIES[activeIndex + 1].id);
     }
   };
 
+  // Raccourcis clavier (Desktop & Chromebook)
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      // Éviter d'intercepter les touches si l'utilisateur saisit du texte dans un champ
+      if (['INPUT', 'TEXTAREA'].includes((e.target as HTMLElement)?.tagName)) return;
+
+      if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        if (activeIndex === -1 || activeIndex === ALL_BODIES.length - 1) {
+          setSelectedPlanetId(ALL_BODIES[0].id);
+        } else {
+          setSelectedPlanetId(ALL_BODIES[activeIndex + 1].id);
+        }
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        if (activeIndex === -1 || activeIndex === 0) {
+          setSelectedPlanetId(ALL_BODIES[ALL_BODIES.length - 1].id);
+        } else {
+          setSelectedPlanetId(ALL_BODIES[activeIndex - 1].id);
+        }
+      } else if (e.key === 'Escape') {
+        e.preventDefault();
+        setSelectedPlanetId(null);
+      } else if (e.code === 'Space') {
+        e.preventDefault();
+        togglePause();
+      } else if (e.key.toLowerCase() === 'o') {
+        e.preventDefault();
+        toggleShowOrbits();
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [activeIndex, setSelectedPlanetId, togglePause, toggleShowOrbits]);
+
+  // Couleur d'accentuation dynamique
+  const accentColor = activeBody?.color ?? '#38bdf8';
+
   return (
-    <div className="flex flex-col gap-2.5 max-w-full pointer-events-auto select-none">
-      {/* 1. FICHE D'IDENTITÉ TACTILE RÉTRACTABLE (Mode focus actif) */}
+    <div className="flex flex-col gap-2 max-w-full pointer-events-auto select-none">
+      {/* 1. BOTTOM-SHEET TACTILE RÉTRACTABLE (Mode Peek vs Déplié) */}
       {activeBody && (
-        <div className="bg-slate-900/90 backdrop-blur-xl border border-sky-500/30 p-3.5 sm:p-4 rounded-2xl shadow-2xl flex flex-col gap-2.5 text-white animate-in fade-in slide-in-from-bottom-2 duration-300">
-          <div className="flex items-center justify-between gap-3">
-            <div className="flex items-center gap-2.5 min-w-0">
+        <div
+          className="bg-slate-900/90 backdrop-blur-2xl border p-3 sm:p-4 rounded-2xl shadow-2xl flex flex-col gap-2.5 text-white transition-all duration-300 ease-out animate-in fade-in slide-in-from-bottom-2"
+          style={{
+            borderColor: `${accentColor}55`,
+            boxShadow: `0 16px 36px -12px ${accentColor}25, 0 0 1px 1px ${accentColor}30`,
+          }}
+        >
+          {/* En-tête de la Bottom-Sheet (Toujours visible en Peek mode) */}
+          <div className="flex items-center justify-between gap-2">
+            {/* Infos rapides & Badges relatifs */}
+            <div
+              className="flex items-center gap-2 min-w-0 cursor-pointer flex-1"
+              onClick={toggleExpanded}
+              title="Cliquez pour déplier / replier les données complètes"
+            >
               <span
                 className="w-3.5 h-3.5 rounded-full shrink-0 shadow-lg ring-2 ring-white/20 animate-pulse"
                 style={{ backgroundColor: activeBody.color }}
               />
-              <div className="flex items-baseline gap-2 truncate">
-                <h3 className="font-bold text-base sm:text-lg text-sky-400 tracking-wide truncate">
+
+              <div className="flex items-baseline gap-1.5 truncate">
+                <h3 className="font-bold text-sm sm:text-base tracking-wide truncate" style={{ color: activeBody.color }}>
                   {activeBody.name}
                 </h3>
-                <span className="text-[11px] text-slate-400 uppercase tracking-widest font-mono">
-                  {activeBody.type === 'star' ? 'Étoile centrale' : 'Planète'}
+
+                {/* Badge de catégorie */}
+                <span
+                  className={`hidden xs:inline-block px-1.5 py-0.5 rounded-md text-[9px] font-mono uppercase tracking-wider border ${getCategoryBadgeColor(
+                    activeBody.category
+                  )}`}
+                >
+                  {getCategoryLabel(activeBody.category)}
                 </span>
+              </div>
+
+              {/* Badges comparatifs compacts "vs Terre" (Visibles dès le mode Peek) */}
+              <div className="hidden sm:flex items-center gap-1.5 text-[11px] font-mono text-slate-300 pl-1">
+                <span className="px-1.5 py-0.5 bg-slate-800/80 rounded-md border border-slate-700/60">
+                  {activeBody.earthComparison.radiusRatio > 0
+                    ? `${activeBody.earthComparison.radiusRatio}× Terre`
+                    : '1.0× Terre'}
+                </span>
+                {activeBody.earthComparison.distanceAU > 0 && (
+                  <span className="px-1.5 py-0.5 bg-slate-800/80 rounded-md border border-slate-700/60 text-sky-300">
+                    {activeBody.earthComparison.distanceAU} UA
+                  </span>
+                )}
               </div>
             </div>
 
-            {/* Commandes rapides : précédent, suivant & désélection */}
+            {/* Commandes rapides : Naviguer, Pliage/Dépliage & Fermer */}
             <div className="flex items-center gap-1 shrink-0">
               <button
                 onClick={handlePrev}
-                className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors cursor-pointer"
-                title="Astre précédent"
+                className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800/80 transition-colors cursor-pointer"
+                title="Astre précédent (Flèche Gauche)"
                 aria-label="Astre précédent"
               >
                 <ChevronLeft size={16} />
               </button>
               <button
                 onClick={handleNext}
-                className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors cursor-pointer"
-                title="Astre suivant"
+                className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800/80 transition-colors cursor-pointer"
+                title="Astre suivant (Flèche Droite)"
                 aria-label="Astre suivant"
               >
                 <ChevronRight size={16} />
               </button>
+
+              {/* Bouton de bascule Peek / Déplié */}
+              <button
+                onClick={toggleExpanded}
+                className="flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-medium text-slate-300 hover:text-white bg-slate-800/60 hover:bg-slate-800 border border-slate-700/60 transition-all cursor-pointer"
+                title={isExpanded ? 'Réduire la fiche (libérer la vue 3D)' : 'Afficher les données complètes'}
+                aria-label={isExpanded ? 'Réduire la fiche' : 'Déplier la fiche'}
+              >
+                <span className="hidden sm:inline text-[11px] font-mono">
+                  {isExpanded ? 'Réduire' : 'Détails'}
+                </span>
+                {isExpanded ? <ChevronDown size={14} /> : <ChevronUp size={14} />}
+              </button>
+
+              {/* Fermer la fiche */}
               <button
                 onClick={() => setSelectedPlanetId(null)}
-                className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-rose-950/40 hover:text-rose-300 transition-colors ml-1 cursor-pointer"
-                title="Revenir à la vue globale"
+                className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-rose-950/40 hover:text-rose-300 transition-colors ml-0.5 cursor-pointer"
+                title="Revenir à la vue globale (Échap)"
                 aria-label="Fermer la fiche"
               >
                 <X size={16} />
@@ -98,61 +208,117 @@ export function PlanetQuickBar() {
             </div>
           </div>
 
-          {/* Anecdote pédagogique marquante */}
-          <p className="text-xs text-slate-300 line-clamp-2 leading-relaxed">
-            {activeBody.funFact}
-          </p>
+          {/* Corps complet de la Bottom-Sheet (Visible uniquement en mode déplié) */}
+          {isExpanded && (
+            <div className="flex flex-col gap-2.5 pt-2 border-t border-slate-800/80 animate-in fade-in duration-200">
+              {/* Anecdote pédagogique marquante */}
+              <div className="flex items-start gap-2 bg-slate-950/50 p-2.5 rounded-xl border border-slate-800/60">
+                <Sparkles size={14} className="text-amber-400 shrink-0 mt-0.5" />
+                <p className="text-xs text-slate-200 leading-relaxed font-sans">
+                  {activeBody.funFact}
+                </p>
+              </div>
 
-          {/* Grille télémétrique / caractéristiques orbitales */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1 border-t border-slate-800/80 text-[11px] font-mono text-slate-400">
-            <div>
-              <span className="text-slate-500 block text-[10px]">RAYON</span>
-              <span className="text-slate-200">{activeBody.radiusKm.toLocaleString('fr-FR')} km</span>
-            </div>
-            <div>
-              <span className="text-slate-500 block text-[10px]">DISTANCE DU SOLEIL</span>
-              <span className="text-slate-200">
-                {activeBody.orbitDistanceMillionKm > 0
-                  ? `${activeBody.orbitDistanceMillionKm} M km`
-                  : 'Origine (0 km)'}
-              </span>
-            </div>
-            <div>
-              <span className="text-slate-500 block text-[10px]">PÉRIODE ORBITALE</span>
-              <span className="text-slate-200">
-                {activeBody.orbitalPeriodDays > 0 ? `${activeBody.orbitalPeriodDays} jours` : '—'}
-              </span>
-            </div>
-            <div className="flex items-center gap-1">
-              <Thermometer size={12} className="text-slate-500" />
-              <div>
-                <span className="text-slate-500 block text-[10px]">TEMP. MOYENNE</span>
-                <span className="text-slate-200">{activeBody.meanTemperatureC} °C</span>
+              {/* Grille télémétrique complète avec repères relatifs à la Terre */}
+              <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-5 gap-2 text-[11px] font-mono text-slate-400">
+                {/* 1. Rayon */}
+                <div className="bg-slate-950/40 p-2 rounded-lg border border-slate-800/50">
+                  <span className="text-slate-500 block text-[10px] flex items-center gap-1">
+                    <Scale size={11} className="text-slate-400" /> RAYON
+                  </span>
+                  <span className="text-slate-200 font-bold block">
+                    {activeBody.radiusKm.toLocaleString('fr-FR')} km
+                  </span>
+                  <span className="text-sky-400 text-[10px]">
+                    {activeBody.earthComparison.radiusRatio}× la Terre
+                  </span>
+                </div>
+
+                {/* 2. Distance du Soleil */}
+                <div className="bg-slate-950/40 p-2 rounded-lg border border-slate-800/50">
+                  <span className="text-slate-500 block text-[10px] flex items-center gap-1">
+                    <Compass size={11} className="text-slate-400" /> DISTANCE SOLEIL
+                  </span>
+                  <span className="text-slate-200 font-bold block">
+                    {activeBody.orbitDistanceMillionKm > 0
+                      ? `${activeBody.orbitDistanceMillionKm} M km`
+                      : 'Origine (0 km)'}
+                  </span>
+                  <span className="text-amber-400 text-[10px]">
+                    {activeBody.earthComparison.distanceAU > 0
+                      ? `${activeBody.earthComparison.distanceAU} UA`
+                      : '0 UA'}
+                  </span>
+                </div>
+
+                {/* 3. Période Orbitale */}
+                <div className="bg-slate-950/40 p-2 rounded-lg border border-slate-800/50">
+                  <span className="text-slate-500 block text-[10px] flex items-center gap-1">
+                    <Orbit size={11} className="text-slate-400" /> RÉVOLUTION
+                  </span>
+                  <span className="text-slate-200 font-bold block truncate">
+                    {activeBody.earthComparison.orbitalPeriodHuman}
+                  </span>
+                  <span className="text-slate-500 text-[10px]">
+                    {activeBody.orbitalPeriodDays > 0 ? `${activeBody.orbitalPeriodDays} j` : 'Centre'}
+                  </span>
+                </div>
+
+                {/* 4. Gravité de surface */}
+                <div className="bg-slate-950/40 p-2 rounded-lg border border-slate-800/50">
+                  <span className="text-slate-500 block text-[10px] flex items-center gap-1">
+                    <Scale size={11} className="text-slate-400" /> GRAVITÉ SURFACE
+                  </span>
+                  <span className="text-slate-200 font-bold block">
+                    {activeBody.earthComparison.gravityRatio} g
+                  </span>
+                  <span className="text-emerald-400 text-[10px]">
+                    {activeBody.earthComparison.gravityRatio === 1.0
+                      ? 'Référence terrestre'
+                      : `${Math.round(activeBody.earthComparison.gravityRatio * 100)}% de la Terre`}
+                  </span>
+                </div>
+
+                {/* 5. Température Moyenne */}
+                <div className="col-span-2 sm:col-span-4 lg:col-span-1 bg-slate-950/40 p-2 rounded-lg border border-slate-800/50">
+                  <span className="text-slate-500 block text-[10px] flex items-center gap-1">
+                    <Thermometer size={11} className="text-slate-400" /> TEMP. MOYENNE
+                  </span>
+                  <span className="text-slate-200 font-bold block">
+                    {activeBody.meanTemperatureC > 0
+                      ? `+${activeBody.meanTemperatureC}`
+                      : activeBody.meanTemperatureC}{' '}
+                    °C
+                  </span>
+                  <span className="text-slate-500 text-[10px] truncate block">
+                    {activeBody.atmosphericComposition.slice(0, 2).join(', ')}
+                  </span>
+                </div>
               </div>
             </div>
-          </div>
+          )}
         </div>
       )}
 
-      {/* 2. CAROUSEL TACTILE HORIZONTAL DES PLANÈTES */}
+      {/* 2. CAROUSEL TACTILE HORIZONTAL AVEC DÉMARCATION PÉDAGOGIQUE */}
       <div className="relative flex items-center">
         <div
           ref={scrollContainerRef}
-          className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-1.5 px-2 bg-slate-950/80 backdrop-blur-xl rounded-2xl border border-slate-800 shadow-xl w-full scroll-smooth"
+          className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-1.5 px-2 bg-slate-950/85 backdrop-blur-xl rounded-2xl border border-slate-800/90 shadow-xl w-full scroll-smooth"
         >
-          {/* Bouton Vue Globale (reset de la caméra sur le système) */}
+          {/* Bouton Vue Globale (reset de la caméra) */}
           <button
             ref={(el) => {
               if (el) buttonRefs.current.set('global-view', el);
               else buttonRefs.current.delete('global-view');
             }}
             onClick={() => setSelectedPlanetId(null)}
-            className={`flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all cursor-pointer shrink-0 ${
+            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all cursor-pointer shrink-0 ${
               selectedPlanetId === null
                 ? 'bg-sky-500/25 text-sky-300 border border-sky-400/50 shadow-sm shadow-sky-500/20'
                 : 'text-slate-400 hover:text-white hover:bg-slate-800/60 border border-transparent'
             }`}
-            title="Vue panoramique du système solaire"
+            title="Vue panoramique de l'ensemble du système solaire (Échap)"
           >
             <Orbit size={14} className={selectedPlanetId === null ? 'text-sky-400' : 'text-slate-400'} />
             <span>Vue globale</span>
@@ -160,33 +326,93 @@ export function PlanetQuickBar() {
 
           <div className="w-px h-4 bg-slate-800 shrink-0 mx-0.5" />
 
-          {/* Puces tactiles de chaque corps céleste */}
-          {allBodies.map((body) => {
-            const isSelected = selectedPlanetId === body.id;
+          {/* Bouton du Soleil */}
+          <button
+            ref={(el) => {
+              if (el) buttonRefs.current.set('sun', el);
+              else buttonRefs.current.delete('sun');
+            }}
+            onClick={() => setSelectedPlanetId(selectedPlanetId === 'sun' ? null : 'sun')}
+            className={`flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-medium whitespace-nowrap transition-all cursor-pointer shrink-0 ${
+              selectedPlanetId === 'sun'
+                ? 'bg-amber-500/25 text-amber-200 border border-amber-400/60 shadow-md shadow-amber-500/20 ring-1 ring-amber-400/30'
+                : 'text-slate-300 hover:text-white hover:bg-slate-800/60 border border-transparent'
+            }`}
+          >
+            <span
+              className="w-2.5 h-2.5 rounded-full shrink-0 shadow-sm"
+              style={{ backgroundColor: SUN_DATA.color }}
+            />
+            <span>{SUN_DATA.name}</span>
+          </button>
+
+          <div className="w-px h-4 bg-slate-800 shrink-0 mx-0.5" />
+
+          {/* Planètes du système solaire avec séparateur pédagogique (Ceinture d'astéroïdes) */}
+          {PLANETS_DATA.map((planet) => {
+            const isSelected = selectedPlanetId === planet.id;
+            const isBeforeAsteroids = planet.id === 'jupiter';
+
             return (
-              <button
-                key={body.id}
-                ref={(el) => {
-                  if (el) buttonRefs.current.set(body.id, el);
-                  else buttonRefs.current.delete(body.id);
-                }}
-                onClick={() => setSelectedPlanetId(isSelected ? null : body.id)}
-                className={`flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-medium whitespace-nowrap transition-all cursor-pointer shrink-0 ${
-                  isSelected
-                    ? 'bg-sky-500/30 text-sky-200 border border-sky-400/60 shadow-md shadow-sky-500/20 ring-1 ring-sky-400/30'
-                    : 'text-slate-300 hover:text-white hover:bg-slate-800/60 border border-transparent'
-                }`}
-              >
-                <span
-                  className="w-2.5 h-2.5 rounded-full shrink-0 shadow-sm"
-                  style={{ backgroundColor: body.color }}
-                />
-                <span>{body.name}</span>
-              </button>
+              <div key={planet.id} className="flex items-center gap-1.5 shrink-0">
+                {/* Séparateur didactique : Ceinture d'astéroïdes entre Mars et Jupiter */}
+                {isBeforeAsteroids && (
+                  <div className="flex items-center gap-1 px-2 py-1 rounded-lg bg-slate-900/60 border border-dashed border-slate-700/60 text-[10px] font-mono text-slate-400 whitespace-nowrap shrink-0">
+                    <Layers size={11} className="text-slate-400" />
+                    <span>Ceinture d'astéroïdes</span>
+                  </div>
+                )}
+
+                {/* Puce tactile de la planète */}
+                <button
+                  ref={(el) => {
+                    if (el) buttonRefs.current.set(planet.id, el);
+                    else buttonRefs.current.delete(planet.id);
+                  }}
+                  onClick={() => setSelectedPlanetId(isSelected ? null : planet.id)}
+                  className={`flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-medium whitespace-nowrap transition-all cursor-pointer shrink-0 ${
+                    isSelected
+                      ? 'bg-sky-500/30 text-sky-200 border border-sky-400/60 shadow-md shadow-sky-500/20 ring-1 ring-sky-400/30'
+                      : 'text-slate-300 hover:text-white hover:bg-slate-800/60 border border-transparent'
+                  }`}
+                >
+                  <span
+                    className="w-2.5 h-2.5 rounded-full shrink-0 shadow-sm"
+                    style={{ backgroundColor: planet.color }}
+                  />
+                  <span>{planet.name}</span>
+                </button>
+              </div>
             );
           })}
         </div>
       </div>
     </div>
   );
+}
+
+function getCategoryLabel(category: BodyCategory): string {
+  switch (category) {
+    case 'star':
+      return 'Étoile centrale';
+    case 'terrestrial':
+      return 'Tellurique';
+    case 'gas_giant':
+      return 'Géante gazeuse';
+    case 'ice_giant':
+      return 'Géante de glace';
+  }
+}
+
+function getCategoryBadgeColor(category: BodyCategory): string {
+  switch (category) {
+    case 'star':
+      return 'bg-amber-500/20 text-amber-300 border-amber-500/40';
+    case 'terrestrial':
+      return 'bg-orange-500/20 text-orange-300 border-orange-500/40';
+    case 'gas_giant':
+      return 'bg-yellow-500/20 text-yellow-300 border-yellow-500/40';
+    case 'ice_giant':
+      return 'bg-cyan-500/20 text-cyan-300 border-cyan-500/40';
+  }
 }
