@@ -4,6 +4,7 @@ import { Header } from './components/ui/Header';
 import { TimeControls } from './components/ui/TimeControls';
 import { PlanetQuickBar } from './components/ui/PlanetQuickBar';
 import { GestureHint } from './components/ui/GestureHint';
+import { HelpModal } from './components/ui/HelpModal';
 
 export default function App() {
   return (
@@ -30,6 +31,9 @@ export default function App() {
           <PlanetQuickBar />
         </footer>
       </div>
+
+      {/* Modal didactique d'aide & commandes */}
+      <HelpModal />
     </main>
   );
 }

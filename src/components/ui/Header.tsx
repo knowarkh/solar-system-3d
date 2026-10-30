@@ -1,13 +1,14 @@
 // src/components/ui/Header.tsx
 import { useEffect, useState } from 'react';
 import { useSolarStore } from '../../store/solarStore';
-import { Eye, EyeOff, Sparkles, Sliders, Maximize2, Minimize2 } from 'lucide-react';
+import { Eye, EyeOff, Sparkles, Sliders, Maximize2, Minimize2, HelpCircle } from 'lucide-react';
 
 export function Header() {
   const scaleMode = useSolarStore((state) => state.scaleMode);
   const toggleScaleMode = useSolarStore((state) => state.toggleScaleMode);
   const showOrbits = useSolarStore((state) => state.showOrbits);
   const toggleShowOrbits = useSolarStore((state) => state.toggleShowOrbits);
+  const toggleHelpModal = useSolarStore((state) => state.toggleHelpModal);
 
   const [isFullscreen, setIsFullscreen] = useState(false);
 
@@ -81,6 +82,16 @@ export function Header() {
           <span className="text-sky-400 uppercase tracking-wider text-[10px] sm:text-[11px]">
             {scaleMode === 'logarithmic' ? 'Ergonomique' : 'Réelle'}
           </span>
+        </button>
+
+        {/* Bouton Guide des Commandes */}
+        <button
+          onClick={toggleHelpModal}
+          title="Guide des commandes & raccourcis"
+          aria-label="Aide et raccourcis"
+          className="flex items-center justify-center w-8 h-8 rounded-xl text-xs bg-slate-900/90 hover:bg-slate-800 text-sky-400 hover:text-sky-300 border border-slate-700/60 backdrop-blur-md transition-all cursor-pointer select-none"
+        >
+          <HelpCircle size={15} />
         </button>
 
         {/* Mode Plein Écran Immersif */}
