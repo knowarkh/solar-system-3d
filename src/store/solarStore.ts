@@ -22,6 +22,11 @@ interface SolarStore {
   // Affichage des tracés orbitaux
   showOrbits: boolean;
   toggleShowOrbits: () => void;
+
+  // Modal d'aide & commandes
+  showHelpModal: boolean;
+  toggleHelpModal: () => void;
+  setShowHelpModal: (show: boolean) => void;
 }
 
 export const useSolarStore = create<SolarStore>((set) => ({
@@ -43,4 +48,8 @@ export const useSolarStore = create<SolarStore>((set) => ({
 
   showOrbits: true,
   toggleShowOrbits: () => set((state) => ({ showOrbits: !state.showOrbits })),
+
+  showHelpModal: false,
+  toggleHelpModal: () => set((state) => ({ showHelpModal: !state.showHelpModal })),
+  setShowHelpModal: (show) => set({ showHelpModal: show }),
 }));
