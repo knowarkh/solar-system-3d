@@ -4,8 +4,8 @@ import * as THREE from 'three';
 import { useFrame } from '@react-three/fiber';
 import { CameraControls } from '@react-three/drei';
 import { useSolarStore } from '../../store/solarStore';
-import { PLANETS_DATA, SUN_DATA } from '../../data/planets';
-import { getVisualRadius } from '../../utils/scale';
+import { PLANETS_DATA, SUN_DATA, findMoonWithParent } from '../../data/planets';
+import { getVisualMoonRadius, getVisualRadius } from '../../utils/scale';
 import { getCelestialBodyPosition } from '../../utils/celestialRegistry';
 
 // Vecteurs statiques partagés réutilisés en boucle (zéro allocation GPU / zéro Garbage Collection)
@@ -20,7 +20,7 @@ export function FocusController() {
   // Initialisation de la caméra à la première frame
   useEffect(() => {
     if (controlsRef.current) {
-      controlsRef.current.setLookAt(0, 110, 160, 0, 0, 0, false);
+      controlsRef.current.setLookAt(0, 145, 235, 0, 0, 0, false);
     }
   }, []);
 
@@ -30,7 +30,7 @@ export function FocusController() {
 
     if (!selectedPlanetId) {
       // 1. Vue panoramique globale du système solaire
-      const targetDistance = scaleMode === 'logarithmic' ? 180 : 500;
+      const targetDistance = scaleMode === 'logarithmic' ? 275 : 500;
       controlsRef.current.dollyTo(targetDistance, true);
       controlsRef.current.rotatePolarTo(Math.PI / 4, true);
     } else if (selectedPlanetId === 'sun') {
@@ -44,10 +44,25 @@ export function FocusController() {
       const planet = PLANETS_DATA.find((p) => p.id === selectedPlanetId);
       if (planet) {
         const radius = getVisualRadius(planet.radiusKm, false, scaleMode);
-        const ringMultiplier = planet.hasRings ? 4.8 : 3.8;
-        const targetDistance = Math.max(radius * ringMultiplier, 3.5);
+        const hasMoons = Boolean(planet.moons?.length);
+        const multiplier = planet.hasRings ? 5.8 : hasMoons ? 4.8 : 3.8;
+        const targetDistance = Math.max(radius * multiplier, 4.5);
         controlsRef.current.dollyTo(targetDistance, true);
         controlsRef.current.rotatePolarTo(Math.PI / 2.3, true);
+      } else {
+        // 4. Vue focalisée sur un satellite naturel (lune)
+        const moonMatch = findMoonWithParent(selectedPlanetId);
+        if (moonMatch) {
+          const parentRadius = getVisualRadius(moonMatch.parent.radiusKm, false, scaleMode);
+          const moonRadius = getVisualMoonRadius(
+            moonMatch.moon.radiusKm,
+            moonMatch.parent.radiusKm,
+            parentRadius
+          );
+          const targetDistance = Math.max(moonRadius * 5.2, 2.2);
+          controlsRef.current.dollyTo(targetDistance, true);
+          controlsRef.current.rotatePolarTo(Math.PI / 2.3, true);
+        }
       }
     }
   }, [selectedPlanetId, scaleMode]);

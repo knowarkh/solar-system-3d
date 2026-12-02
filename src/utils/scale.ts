@@ -14,7 +14,7 @@ import type { ScaleMode } from '../types/solar';
  */
 export function getVisualRadius(radiusKm: number, isSun: boolean, mode: ScaleMode): number {
   if (isSun) {
-    return mode === 'logarithmic' ? 14 : 22;
+    return mode === 'logarithmic' ? 12 : 22;
   }
 
   const earthRadiusKm = 6371;
@@ -22,7 +22,8 @@ export function getVisualRadius(radiusKm: number, isSun: boolean, mode: ScaleMod
 
   if (mode === 'logarithmic') {
     // Normalisation douce : Math.log2 pour comprimer les géantes gazeuses
-    return Math.max(1.0, 1.8 + Math.log2(ratio + 0.5) * 1.6);
+    // tout en gardant les planètes telluriques facilement sélectionnables au toucher
+    return Math.max(1.0, 1.45 + Math.log2(ratio + 0.5) * 1.2);
   }
 
   // Mode proportionnel physique calibré pour la scène WebGL
@@ -33,8 +34,9 @@ export function getVisualRadius(radiusKm: number, isSun: boolean, mode: ScaleMod
  * Calcule la distance orbitale visuelle depuis le Soleil.
  * 
  * En mode logarithmique (mobile-first) :
- * - Les orbites sont espacées de manière harmonieuse afin que Mercure, Vénus, la Terre et Mars
- *   ne soient pas collées au Soleil, et que Neptune reste dans le champ de vision standard.
+ * - Loi de puissance racine carrée (d^0.5) calibrée sur l'Unité Astronomique (149.6 M km) :
+ *   garantit un dégagement radial strictement positif entre TOUTES les planètes,
+ *   y compris entre Jupiter, les anneaux de Saturne (2.3× R) et les lunes majeures.
  * 
  * En mode proportions réelles :
  * - Les distances respectent rigoureusement les rapports de demi-grands axes astronomiques.
@@ -43,11 +45,12 @@ export function getVisualOrbitDistance(distanceMillionKm: number, mode: ScaleMod
   if (distanceMillionKm === 0) return 0; // Le Soleil est à l'origine (0, 0, 0)
 
   if (mode === 'logarithmic') {
-    // Compression logarithmique étagée
-    return 22 + Math.log10(distanceMillionKm + 5) * 48 - 35;
+    // Compression ergonomique en racine carrée (en UA) : zéro chevauchement garanti
+    const distanceAU = distanceMillionKm / 149.6;
+    return 12 + Math.sqrt(distanceAU) * 50;
   }
 
-  // Mode proportionnel réel (1 unité = ~15 millions de km, normalisé)
+  // Mode proportionnel réel (1 UA = 35 unités WebGL, décalé hors du Soleil)
   return 18 + (distanceMillionKm / 149.6) * 35;
 }
 
@@ -80,4 +83,53 @@ export function calculateRotationSpeed(rotationPeriodHours: number, globalTimeSp
   // Vitesse de référence normalisée (la Terre tourne sur elle-même en 24h)
   const baseSpeed = (2 * Math.PI) / (absHours * 0.5);
   return direction * baseSpeed * Math.min(globalTimeSpeed, 5) * 0.05;
+}
+
+/**
+ * Calcule le rayon visuel d'un satellite naturel (lune) relativement à sa planète hôte.
+ * Garantit une taille minimale cliquable sur mobile tout en respectant la hiérarchie
+ * entre les grandes lunes (Ganymède, Titan, Lune) et les petits satellites (Phobos, Encelade).
+ */
+export function getVisualMoonRadius(
+  moonRadiusKm: number,
+  parentRadiusKm: number,
+  parentVisualRadius: number
+): number {
+  const realRatio = moonRadiusKm / parentRadiusKm;
+  // Compression racine carrée pour garder Phobos/Encelade visibles sans exagérer la Lune
+  const scaled = parentVisualRadius * Math.pow(realRatio, 0.45) * 0.42;
+  return Math.min(parentVisualRadius * 0.28, Math.max(0.16, scaled));
+}
+
+/**
+ * Calcule le rayon orbital visuel d'une lune autour de sa planète hôte.
+ * Démarre toujours à l'extérieur de la planète (et au-delà des anneaux de Saturne).
+ */
+export function getVisualMoonOrbitDistance(
+  moonIndex: number,
+  parentVisualRadius: number,
+  parentHasRings: boolean
+): number {
+  const baseClearance = parentHasRings
+    ? parentVisualRadius * 2.55
+    : parentVisualRadius * 1.65;
+  const step = Math.max(0.85, parentVisualRadius * 0.42);
+  return baseClearance + moonIndex * step;
+}
+
+/**
+ * Calcule la vitesse angulaire orbitale d'une lune autour de sa planète hôte.
+ * Supporte les orbites rétrogrades (période négative, ex: Triton autour de Neptune).
+ */
+export function calculateMoonOrbitalSpeed(
+  orbitalPeriodDays: number,
+  globalTimeSpeed: number
+): number {
+  if (orbitalPeriodDays === 0) return 0;
+  const direction = orbitalPeriodDays < 0 ? -1 : 1;
+  const absDays = Math.abs(orbitalPeriodDays);
+  // Compression douce pour que les lunes rapides (Phobos 0.3j) ne tournent pas de façon stroboscopique
+  // tout en laissant les lunes lentes (Lune 27j, Titan 16j) animées de manière fluide.
+  const angularVelocity = (2 * Math.PI) / (Math.pow(absDays, 0.45) * 14);
+  return direction * angularVelocity * Math.min(globalTimeSpeed, 10);
 }

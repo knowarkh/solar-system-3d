@@ -12,12 +12,16 @@ import {
 } from '../../utils/scale';
 import { useSolarStore } from '../../store/solarStore';
 import { registerCelestialBody, unregisterCelestialBody } from '../../utils/celestialRegistry';
+import { Moon } from './Moon';
 
 // Fonction d'angle initial déterministe et pure (conforme React 19)
-function getInitialAngle(id: string): number {
+function getInitialAngle(planet: CelestialBody): number {
+  if (planet.initialAngleDeg !== undefined) {
+    return (planet.initialAngleDeg * Math.PI) / 180;
+  }
   let hash = 0;
-  for (let i = 0; i < id.length; i++) {
-    hash = (hash << 5) - hash + id.charCodeAt(i);
+  for (let i = 0; i < planet.id.length; i++) {
+    hash = (hash << 5) - hash + planet.id.charCodeAt(i);
   }
   return Math.abs(hash % 360) * (Math.PI / 180);
 }
@@ -30,7 +34,7 @@ export function Planet({ planet }: PlanetProps) {
   // Références Three.js directes pour la boucle useFrame (zéro allocation, zéro re-render React)
   const planetGroupRef = useRef<THREE.Group>(null!);
   const meshRef = useRef<THREE.Mesh>(null!);
-  const angleRef = useRef<number>(getInitialAngle(planet.id)); // Angle initial déterministe et pur
+  const angleRef = useRef<number>(getInitialAngle(planet)); // Angle initial déterministe et pur
 
   const scaleMode = useSolarStore((state) => state.scaleMode);
   const timeSpeed = useSolarStore((state) => state.timeSpeed);
@@ -39,18 +43,25 @@ export function Planet({ planet }: PlanetProps) {
   const setSelectedPlanetId = useSolarStore((state) => state.setSelectedPlanetId);
 
   const isSelected = selectedPlanetId === planet.id;
+  const isMoonSelected = Boolean(planet.moons?.some((m) => m.id === selectedPlanetId));
+  const showMoons = (isSelected || isMoonSelected) && Boolean(planet.moons?.length);
   const radius = getVisualRadius(planet.radiusKm, false, scaleMode);
   const orbitDistance = getVisualOrbitDistance(planet.orbitDistanceMillionKm, scaleMode);
   const axialTiltRad = (planet.axialTiltDeg * Math.PI) / 180;
 
   useEffect(() => {
     if (planetGroupRef.current) {
+      planetGroupRef.current.position.set(
+        Math.cos(angleRef.current) * orbitDistance,
+        0,
+        Math.sin(angleRef.current) * orbitDistance
+      );
       registerCelestialBody(planet.id, planetGroupRef.current);
     }
     return () => {
       unregisterCelestialBody(planet.id);
     };
-  }, [planet.id]);
+  }, [planet.id, orbitDistance]);
 
   useFrame((_, delta) => {
     if (!planetGroupRef.current) return;
@@ -120,6 +131,19 @@ export function Planet({ planet }: PlanetProps) {
           <meshBasicMaterial color="#38bdf8" transparent opacity={0.85} side={THREE.DoubleSide} />
         </mesh>
       )}
+
+      {/* Satellites naturels majeurs (affichés à la demande lors du focus pour 0 surcoût en vue globale) */}
+      {showMoons &&
+        planet.moons?.map((moon, idx) => (
+          <Moon
+            key={moon.id}
+            moon={moon}
+            index={idx}
+            parentRadiusKm={planet.radiusKm}
+            parentVisualRadius={radius}
+            parentHasRings={Boolean(planet.hasRings)}
+          />
+        ))}
 
       {/* Étiquette textuelle toujours orientée face à la caméra */}
       <Billboard position={[0, radius + 1.2, 0]}>

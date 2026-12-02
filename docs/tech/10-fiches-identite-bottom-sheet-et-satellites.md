@@ -66,7 +66,24 @@ const toggleExpanded = () => {
 
 ---
 
-## 5. Pièges Évités (Gotchas & Bonnes Pratiques)
+## 5. Architecture des Satellites Naturels (Lunes Majeures)
+
+Le visualisateur intègre **11 satellites naturels majeurs** répartis sur 6 planètes : **Lune** (Terre), **Phobos & Déimos** (Mars), **Io, Europe, Ganymède & Callisto** (Jupiter), **Encelade & Titan** (Saturne), **Titania** (Uranus) et **Triton** (Neptune, en **orbite rétrograde**).
+
+### Compromis d'Ingénierie (*Trade-offs*)
+1. **Rendu conditionnel au focus (`showMoons`) :**
+   - *Choix retenu :* Les composants `<Moon />` ne sont montés que lorsque leur planète hôte (ou l'une de ses lunes) est sélectionnée.
+   - *Bénéfice GPU mobile :* **0 draw call supplémentaire** en vue panoramique globale, et lisibilité préservée sur petit écran.
+2. **Poursuite caméra d'un objet imbriqué (`getWorldPosition`) :**
+   - Chaque lune évolue en coordonnées locales dans le `<group>` de sa planète hôte (`Planet.tsx`, priority `-3`).
+   - L'enregistrement dans `celestialRegistry` et l'appel à `obj.getWorldPosition()` dans `FocusController` (priority `-2`) calculent automatiquement la matrice monde combinée (orbite planétaire + orbite lunaire) sans aucun lag d'une frame ni allocation mémoire.
+3. **Budget polygonal & dégagement orbital (`scale.ts`) :**
+   - Sphères plafonnées à `20×20` segments (sous le plafond de 32).
+   - Remplacement de `Math.log10` par une loi racine carrée (`12 + Math.sqrt(distanceAU) * 50`) en mode ergonomique afin de garantir un **dégagement radial strictement positif** entre toutes les planètes — éliminant notamment le chevauchement entre Jupiter, les anneaux de Saturne (`2.3× R`) et leurs lunes.
+
+---
+
+## 6. Pièges Évités (Gotchas & Bonnes Pratiques)
 1. **Encombrement de la 3D :** Laisser le mode "Peek" actif par défaut permet d'admirer la planète en mouvement sans qu'elle soit cachée derrière un pavé de texte.
 2. **Anti-pattern `setState` synchrone dans un `useEffect` :** Ne jamais appeler `setIsExpanded(false)` dans un effet observant `selectedPlanetId`. L'état dérivé `expandedPlanetId === selectedPlanetId` garantit un repli instantané lors du changement d'astre sans déclencher de second render en cascade.
 3. **Safe Areas Mobile :** Intégration de `env(safe-area-inset-bottom)` dans la classe `.safe-area-container` pour éviter que le carousel ne chevauche la barre gestuelle d'accueil d'iOS/Android.
