@@ -1,7 +1,7 @@
 // src/components/ui/Header.tsx
 import { useEffect, useState } from 'react';
 import { useSolarStore } from '../../store/solarStore';
-import { Eye, EyeOff, Sparkles, Sliders, Maximize2, Minimize2, HelpCircle } from 'lucide-react';
+import { Eye, EyeOff, Sliders, Maximize2, Minimize2, HelpCircle } from 'lucide-react';
 
 export function Header() {
   const scaleMode = useSolarStore((state) => state.scaleMode);
@@ -39,11 +39,13 @@ export function Header() {
     <header className="p-3 sm:p-5 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 pointer-events-auto">
       {/* 1. Marque & Titre */}
       <div className="flex items-center gap-2.5 sm:gap-3">
-        <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-tr from-amber-500 via-sky-400 to-indigo-500 p-[1px] shadow-lg shadow-sky-500/20 shrink-0">
-          <div className="w-full h-full bg-slate-950/90 rounded-[11px] flex items-center justify-center">
-            <Sparkles className="w-4 h-4 sm:w-5 sm:h-5 text-sky-400" />
-          </div>
-        </div>
+        <img
+          src="/logo.svg"
+          alt="Logo Système Solaire 3D"
+          width={40}
+          height={40}
+          className="w-9 h-9 sm:w-10 sm:h-10 shrink-0 drop-shadow-[0_0_12px_rgba(56,189,248,0.28)] select-none"
+        />
         <div>
           <h1 className="text-base sm:text-xl font-black tracking-wider text-white uppercase drop-shadow-md flex items-center gap-1.5">
             Système Solaire <span className="text-sky-400 font-light">3D</span>
