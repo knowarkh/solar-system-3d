@@ -1,13 +1,15 @@
 // src/components/ui/Header.tsx
 import { useEffect, useState } from 'react';
 import { useSolarStore } from '../../store/solarStore';
-import { Eye, EyeOff, Sliders, Maximize2, Minimize2, HelpCircle } from 'lucide-react';
+import { Eye, EyeOff, Sliders, Maximize2, Minimize2, HelpCircle, Rocket } from 'lucide-react';
 
 export function Header() {
   const scaleMode = useSolarStore((state) => state.scaleMode);
   const toggleScaleMode = useSolarStore((state) => state.toggleScaleMode);
   const showOrbits = useSolarStore((state) => state.showOrbits);
   const toggleShowOrbits = useSolarStore((state) => state.toggleShowOrbits);
+  const showMissions = useSolarStore((state) => state.showMissions);
+  const toggleShowMissions = useSolarStore((state) => state.toggleShowMissions);
   const toggleHelpModal = useSolarStore((state) => state.toggleHelpModal);
 
   const [isFullscreen, setIsFullscreen] = useState(false);
@@ -58,6 +60,25 @@ export function Header() {
 
       {/* 2. Barre de commandes d'en-tête (Toggles) */}
       <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+        {/* Toggle Calque 3D Missions Spatiales */}
+        <button
+          onClick={toggleShowMissions}
+          title={
+            showMissions
+              ? 'Masquer le calque des missions spatiales'
+              : 'Afficher les missions spatiales (Passées, En cours, À venir)'
+          }
+          aria-label={showMissions ? 'Masquer les missions' : 'Afficher les missions'}
+          className={`flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all cursor-pointer select-none ${
+            showMissions
+              ? 'bg-sky-500/25 text-sky-200 border-sky-400/60 shadow-sm shadow-sky-500/20'
+              : 'bg-slate-900/90 text-slate-300 border-slate-700/60 hover:text-white hover:border-sky-500/40'
+          }`}
+        >
+          <Rocket size={13} className={showMissions ? 'text-sky-300' : 'text-amber-400'} />
+          <span>Missions</span>
+        </button>
+
         {/* Toggle Affichage des orbites */}
         <button
           onClick={toggleShowOrbits}

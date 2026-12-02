@@ -1,11 +1,24 @@
 // src/store/solarStore.ts
 import { create } from 'zustand';
 import type { ScaleMode } from '../types/solar';
+import type { MissionStatus } from '../types/mission';
+import { findMissionById } from '../data/missions';
+
+export type MissionFilter = MissionStatus | 'all';
 
 interface SolarStore {
-  // Sélection & focalisation
+  // Sélection & focalisation (planète / lune)
   selectedPlanetId: string | null;
   setSelectedPlanetId: (id: string | null) => void;
+
+  // Module Missions Spatiales (Passées / En cours / À venir)
+  showMissions: boolean;
+  toggleShowMissions: () => void;
+  setShowMissions: (show: boolean) => void;
+  missionFilter: MissionFilter;
+  setMissionFilter: (filter: MissionFilter) => void;
+  selectedMissionId: string | null;
+  setSelectedMissionId: (id: string | null) => void;
 
   // Système d'échelles
   scaleMode: ScaleMode;
@@ -31,7 +44,44 @@ interface SolarStore {
 
 export const useSolarStore = create<SolarStore>((set) => ({
   selectedPlanetId: null,
-  setSelectedPlanetId: (id) => set({ selectedPlanetId: id }),
+  setSelectedPlanetId: (id) =>
+    set((state) => ({
+      selectedPlanetId: id,
+      // Désélectionner la mission active si l'utilisateur cible une planète/lune
+      selectedMissionId: id !== null ? null : state.selectedMissionId,
+    })),
+
+  showMissions: false,
+  toggleShowMissions: () =>
+    set((state) => ({
+      showMissions: !state.showMissions,
+      selectedMissionId: state.showMissions ? null : state.selectedMissionId,
+    })),
+  setShowMissions: (show) =>
+    set((state) => ({
+      showMissions: show,
+      selectedMissionId: show ? state.selectedMissionId : null,
+    })),
+  missionFilter: 'all',
+  setMissionFilter: (filter) =>
+    set((state) => {
+      if (filter === 'all' || !state.selectedMissionId) {
+        return { missionFilter: filter };
+      }
+      const active = findMissionById(state.selectedMissionId);
+      const stillVisible = active?.status === filter;
+      return {
+        missionFilter: filter,
+        selectedMissionId: stillVisible ? state.selectedMissionId : null,
+      };
+    }),
+  selectedMissionId: null,
+  setSelectedMissionId: (id) =>
+    set((state) => ({
+      selectedMissionId: id,
+      selectedPlanetId: id !== null ? null : state.selectedPlanetId,
+      showMissions: id !== null ? true : state.showMissions,
+    })),
 
   scaleMode: 'logarithmic',
   toggleScaleMode: () =>

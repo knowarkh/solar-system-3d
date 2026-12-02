@@ -123,7 +123,9 @@ Le télescope spatial James Webb ne tourne pas directement autour de la Terre, m
 
 ---
 
-## 5. Pièges Fréquents (Gotchas)
-1. **Échelles mixtes sondes / planètes :** La taille géométrique réelle d'une sonde (quelques mètres) est infiniment plus petite qu'un pixel. Les sondes doivent utiliser un facteur d'échelle visuelle minimum (*icon scaling*) afin de rester discernables et cliquables au doigt.
-2. **Synchronisation temporelle :** Pour les missions "En cours", la progression $t$ peut être synchronisée avec la date système ou rester fixée à la dernière position télémétrique officielle stockée en base Supabase.
+## 5. Compatibilité Multi-Échelles & Pièges Fréquents (Gotchas)
+1. **Projection dynamique en Unités Astronomiques (`src/utils/trajectories.ts`) :** Plutôt que de figer des coordonnées WebGL `[x, y, z]`, chaque jalon est stocké en coordonnées polaires astronomiques `(distanceAU, angleDeg, inclinationDeg)` et projeté dynamiquement via `getVisualOrbitDistance()`. Les trajectoires restent ainsi parfaitement alignées avec les planètes lors du basculement **Ergonomique ↔ Réelle**. Au-delà de 32 UA (Voyager 1 & 2 dans l'espace interstellaire), une compression logarithmique douce maintient les sondes visibles dans le frustum.
+2. **Ancrage dynamique sur planètes en mouvement (`celestialRegistry`) :** Les missions locales (JWST au point de Lagrange L2 dans l'axe Soleil → Terre, Perseverance sur Mars, Artemis III sur son arc Terre → Lune) suivent en temps réel leur planète hôte dans `useFrame` (`priority -2.5`, entre `Planet` à `-3` et `FocusController` à `-2`) avec zéro allocation mémoire.
+3. **Échelles mixtes sondes / planètes :** La taille géométrique réelle d'une sonde (quelques mètres) est infiniment plus petite qu'un pixel. Les sondes utilisent un facteur d'échelle visuelle minimum (*icon scaling*) afin de rester discernables et cliquables au doigt.
+4. **Synchronisation temporelle :** Pour les missions "En cours", la progression $t$ et le jeu de données curaté `src/data/missions.ts` serviront de fallback hors-ligne dès le branchement de la table Supabase `missions` (Sprint 4).
 

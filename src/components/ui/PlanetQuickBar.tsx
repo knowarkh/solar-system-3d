@@ -24,8 +24,10 @@ const ALL_BODIES = [SUN_DATA, ...PLANETS_DATA];
 export function PlanetQuickBar() {
   const selectedPlanetId = useSolarStore((state) => state.selectedPlanetId);
   const setSelectedPlanetId = useSolarStore((state) => state.setSelectedPlanetId);
+  const setSelectedMissionId = useSolarStore((state) => state.setSelectedMissionId);
   const togglePause = useSolarStore((state) => state.togglePause);
   const toggleShowOrbits = useSolarStore((state) => state.toggleShowOrbits);
+  const toggleShowMissions = useSolarStore((state) => state.toggleShowMissions);
 
   // État dérivé pur : l'astre déplié correspond à l'identifiant stocké (zéro setState dans un useEffect)
   const [expandedPlanetId, setExpandedPlanetId] = useState<string | null>(null);
@@ -101,18 +103,29 @@ export function PlanetQuickBar() {
       } else if (e.key === 'Escape') {
         e.preventDefault();
         setSelectedPlanetId(null);
+        setSelectedMissionId(null);
       } else if (e.code === 'Space') {
         e.preventDefault();
         togglePause();
       } else if (e.key.toLowerCase() === 'o') {
         e.preventDefault();
         toggleShowOrbits();
+      } else if (e.key.toLowerCase() === 'm') {
+        e.preventDefault();
+        toggleShowMissions();
       }
     };
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [activeIndex, setSelectedPlanetId, togglePause, toggleShowOrbits]);
+  }, [
+    activeIndex,
+    setSelectedPlanetId,
+    setSelectedMissionId,
+    togglePause,
+    toggleShowOrbits,
+    toggleShowMissions,
+  ]);
 
   // Couleur d'accentuation dynamique
   const accentColor = activeBody?.color ?? activeMoon?.color ?? '#38bdf8';

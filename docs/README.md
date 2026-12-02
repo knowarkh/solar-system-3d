@@ -27,7 +27,7 @@ Ces fiches détaillent les concepts clés de notre stack, les compromis techniqu
 | **06** | [Double Système d'Échelles (Logarithmique vs Proportions Réelles)](./tech/06-double-systeme-echelles-logarithmique-vs-reel.md) | Cartographie & Échelles | ✅ Implémenté (Sprint 1) |
 | **07** | [Gestion des Gestes Mobiles, Touch-Action & Pointer-Events](./tech/07-gestion-gestes-tactiles-touch-action-pointer-events.md) | Ergonomie Tactile Mobile | ✅ Implémenté (Sprint 1) |
 | **08** | [Trajectoires Vectorielles, Splines Catmull-Rom & Line2](./tech/08-trajectoires-vectorielles-splines-catmullrom-line2.md) | Rendu Vectoriel & Orbites | ✅ Implémenté (Sprint 1) |
-| **09** | [Module de Suivi des Missions Spatiales (Passé, Présent, Futur)](./tech/09-module-missions-spatiales-historiques-presentes-futures.md) | Exploration Spatiale & 3D | ⏳ Sprint 3 |
+| **09** | [Module de Suivi des Missions Spatiales (Passé, Présent, Futur)](./tech/09-module-missions-spatiales-historiques-presentes-futures.md) | Exploration Spatiale & 3D | ✅ Implémenté (Sprint 3) |
 | **10** | [Fiches d'Identité Bottom-Sheet, Échelles Relatives & Immersion UX](./tech/10-fiches-identite-bottom-sheet-et-satellites.md) | UI Mobile-First, Échelles & UX | ✅ Implémenté (Sprint 2+) |
 | **11** | [Supabase Storage (CDN Assets) & Table PostgreSQL Missions](./tech/11-supabase-storage-cdn-et-postgresql-missions.md) | Backend & CDN d'Assets | ⏳ Sprint 4 |
 | **12** | [Déploiement Vercel Edge, Budget de Performance & Chunks Rollup](./tech/12-deploiement-vercel-edge-et-budget-performance.md) | Déploiement & Web Vitals | ✅ Implémenté (Sprint 1) |
