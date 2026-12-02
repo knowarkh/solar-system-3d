@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useSolarStore } from '../../store/solarStore';
 import { PLANETS_DATA, SUN_DATA, findMoonWithParent } from '../../data/planets';
+import { formatLightTime } from '../../utils/formatters';
 import type { BodyCategory } from '../../types/solar';
 import {
   ChevronLeft,
@@ -28,6 +29,7 @@ export function PlanetQuickBar() {
   const togglePause = useSolarStore((state) => state.togglePause);
   const toggleShowOrbits = useSolarStore((state) => state.toggleShowOrbits);
   const toggleShowMissions = useSolarStore((state) => state.toggleShowMissions);
+  const openGlossary = useSolarStore((state) => state.openGlossary);
 
   // État dérivé pur : l'astre déplié correspond à l'identifiant stocké (zéro setState dans un useEffect)
   const [expandedPlanetId, setExpandedPlanetId] = useState<string | null>(null);
@@ -246,7 +248,7 @@ export function PlanetQuickBar() {
                     {activeMoon.orbitDistanceKm.toLocaleString('fr-FR')} km
                   </span>
                   <span className="text-amber-400 text-[10px]">
-                    Autour de {activeMoonParent.name}
+                    {formatLightTime(activeMoon.orbitDistanceKm)}
                   </span>
                 </div>
 
@@ -423,17 +425,28 @@ export function PlanetQuickBar() {
 
                 {/* 2. Distance du Soleil */}
                 <div className="bg-slate-950/40 p-2 rounded-lg border border-slate-800/50">
-                  <span className="text-slate-500 block text-[10px] flex items-center gap-1">
-                    <Compass size={11} className="text-slate-400" /> DISTANCE SOLEIL
+                  <span className="text-slate-500 block text-[10px] flex items-center justify-between gap-1">
+                    <span className="flex items-center gap-1">
+                      <Compass size={11} className="text-slate-400" /> DISTANCE SOLEIL
+                    </span>
+                    <button
+                      onClick={openGlossary}
+                      className="text-sky-400/80 hover:text-sky-300 underline decoration-dotted cursor-pointer"
+                      title="Qu'est-ce qu'une UA et le temps-lumière ?"
+                    >
+                      UA ?
+                    </button>
                   </span>
                   <span className="text-slate-200 font-bold block">
                     {activeBody.orbitDistanceMillionKm > 0
-                      ? `${activeBody.orbitDistanceMillionKm} M km`
+                      ? `${activeBody.orbitDistanceMillionKm.toLocaleString('fr-FR')} M km`
                       : 'Origine (0 km)'}
                   </span>
-                  <span className="text-amber-400 text-[10px]">
+                  <span className="text-amber-400 text-[10px] block truncate">
                     {activeBody.earthComparison.distanceAU > 0
-                      ? `${activeBody.earthComparison.distanceAU} UA`
+                      ? `${activeBody.earthComparison.distanceAU} UA • ${formatLightTime(
+                          activeBody.orbitDistanceMillionKm * 1_000_000
+                        )}`
                       : '0 UA'}
                   </span>
                 </div>
