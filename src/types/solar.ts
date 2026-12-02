@@ -2,7 +2,21 @@
 
 export type CelestialType = 'star' | 'planet' | 'dwarf' | 'moon';
 export type ScaleMode = 'logarithmic' | 'real';
-export type BodyCategory = 'star' | 'terrestrial' | 'gas_giant' | 'ice_giant';
+export type BodyCategory = 'star' | 'terrestrial' | 'gas_giant' | 'ice_giant' | 'moon';
+
+export interface MoonData {
+  id: string;
+  parentId: string;
+  name: string;
+  englishName: string;
+  radiusKm: number;             // Rayon moyen en km
+  orbitDistanceKm: number;      // Demi-grand axe autour de la planète en km
+  orbitalPeriodDays: number;    // Période orbitale en jours terrestres (négatif si orbite rétrograde, ex: Triton)
+  color: string;
+  meanTemperatureC: number;
+  funFact: string;
+  surfaceComposition: string[];
+}
 
 export interface EarthComparison {
   radiusRatio: number;        // Multiplicateur par rapport au rayon terrestre (Terre = 1.0)
@@ -37,4 +51,10 @@ export interface CelestialBody {
   atmosphericComposition: string[];
   meanTemperatureC: number;
   earthComparison: EarthComparison;
+
+  // Position orbitale initiale harmonieuse (en degrés, optionnel)
+  initialAngleDeg?: number;
+
+  // Satellites naturels majeurs (lunes)
+  moons?: MoonData[];
 }
