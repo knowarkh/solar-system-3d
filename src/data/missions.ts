@@ -22,6 +22,7 @@ export const MISSIONS_DATA: SpaceMission[] = [
     color: '#F59E0B',
     currentProgressT: 1.0,
     distanceLabel: '~165 UA (24,7 Mds km)',
+    lightTimeLabel: '≈ 22 h 50-lumière (~1 j-lumière)',
     waypoints: [
       {
         targetName: 'Terre (Lancement)',
@@ -81,6 +82,7 @@ export const MISSIONS_DATA: SpaceMission[] = [
     color: '#38BDF8',
     currentProgressT: 1.0,
     distanceLabel: '~138 UA (20,6 Mds km)',
+    lightTimeLabel: '≈ 19 h 07-lumière',
     waypoints: [
       {
         targetName: 'Terre (Lancement)',
@@ -149,6 +151,7 @@ export const MISSIONS_DATA: SpaceMission[] = [
     color: '#EAB308',
     currentProgressT: 1.0,
     distanceLabel: '9,58 UA (Orbite de Saturne)',
+    lightTimeLabel: '≈ 1 h 20-lumière',
     waypoints: [
       {
         targetName: 'Terre (Lancement)',
@@ -204,6 +207,7 @@ export const MISSIONS_DATA: SpaceMission[] = [
     color: '#F472B6',
     currentProgressT: 1.0,
     distanceLabel: '1,5 M km derrière la Terre (L2)',
+    lightTimeLabel: '5 s-lumière de la Terre',
     waypoints: [],
     summary:
       'Le plus grand télescope spatial infrarouge jamais construit, maintenu en orbite de halo autour du point de Lagrange L2 à l\'abri de la chaleur solaire.',
@@ -222,6 +226,7 @@ export const MISSIONS_DATA: SpaceMission[] = [
     color: '#2DD4BF',
     currentProgressT: 0.86,
     distanceLabel: '0,39 UA (Approche Mercure)',
+    lightTimeLabel: '≈ 3 min 15 s-lumière',
     waypoints: [
       {
         targetName: 'Terre (Lancement)',
@@ -273,6 +278,7 @@ export const MISSIONS_DATA: SpaceMission[] = [
     color: '#FB7185',
     currentProgressT: 1.0,
     distanceLabel: '1,52 UA (Surface de Mars)',
+    lightTimeLabel: '≈ 12 min 40 s-lumière',
     waypoints: [],
     summary:
       'Astromobile nucléaire explorant l\'ancien delta fluvial du cratère Jezero à la recherche de biosignatures anciennes et préparant le retour d\'échantillons.',
@@ -295,6 +301,7 @@ export const MISSIONS_DATA: SpaceMission[] = [
     color: '#A78BFA',
     currentProgressT: 0.58,
     distanceLabel: '384 400 km (Transit Terre-Lune)',
+    lightTimeLabel: '1,3 s-lumière de la Terre',
     waypoints: [],
     summary:
       'Première mission habitée à se poser sur la Lune depuis Apollo 17 (1972), ciblant les cratères perpétuellement ombragés du pôle Sud riches en glace d\'eau.',
@@ -313,6 +320,7 @@ export const MISSIONS_DATA: SpaceMission[] = [
     color: '#34D399',
     currentProgressT: 0.42,
     distanceLabel: '9,58 UA (Arrivée prévue 2034)',
+    lightTimeLabel: '≈ 1 h 20-lumière',
     waypoints: [
       {
         targetName: 'Terre (Fenêtre de tir)',

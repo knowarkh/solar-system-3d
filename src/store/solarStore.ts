@@ -5,6 +5,7 @@ import type { MissionStatus } from '../types/mission';
 import { findMissionById } from '../data/missions';
 
 export type MissionFilter = MissionStatus | 'all';
+export type HelpModalTab = 'controls' | 'glossary';
 
 interface SolarStore {
   // Sélection & focalisation (planète / lune)
@@ -36,10 +37,13 @@ interface SolarStore {
   showOrbits: boolean;
   toggleShowOrbits: () => void;
 
-  // Modal d'aide & commandes
+  // Modal d'aide, commandes & glossaire
   showHelpModal: boolean;
+  helpModalTab: HelpModalTab;
   toggleHelpModal: () => void;
   setShowHelpModal: (show: boolean) => void;
+  setHelpModalTab: (tab: HelpModalTab) => void;
+  openGlossary: () => void;
 }
 
 export const useSolarStore = create<SolarStore>((set) => ({
@@ -100,6 +104,13 @@ export const useSolarStore = create<SolarStore>((set) => ({
   toggleShowOrbits: () => set((state) => ({ showOrbits: !state.showOrbits })),
 
   showHelpModal: false,
-  toggleHelpModal: () => set((state) => ({ showHelpModal: !state.showHelpModal })),
+  helpModalTab: 'controls',
+  toggleHelpModal: () =>
+    set((state) => ({
+      showHelpModal: !state.showHelpModal,
+      helpModalTab: state.showHelpModal ? state.helpModalTab : 'controls',
+    })),
   setShowHelpModal: (show) => set({ showHelpModal: show }),
+  setHelpModalTab: (tab) => set({ helpModalTab: tab }),
+  openGlossary: () => set({ showHelpModal: true, helpModalTab: 'glossary' }),
 }));

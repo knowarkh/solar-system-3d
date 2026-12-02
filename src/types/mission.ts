@@ -35,6 +35,8 @@ export interface SpaceMission {
   currentProgressT: number;
   /** Distance actuelle ou distance d'objectif affichée dans la fiche */
   distanceLabel: string;
+  /** Équivalent temps-lumière lisible (ex: "22 h 50-lumière") */
+  lightTimeLabel: string;
   summary: string;
   keyDiscovery: string;
 }

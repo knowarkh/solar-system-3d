@@ -30,6 +30,7 @@ export function MissionPanel() {
   const selectedMissionId = useSolarStore((state) => state.selectedMissionId);
   const setSelectedMissionId = useSolarStore((state) => state.setSelectedMissionId);
   const setShowMissions = useSolarStore((state) => state.setShowMissions);
+  const openGlossary = useSolarStore((state) => state.openGlossary);
 
   // État dérivé pur React 19 (zéro setState dans un useEffect)
   const [expandedMissionId, setExpandedMissionId] = useState<string | null>(null);
@@ -170,13 +171,24 @@ export function MissionPanel() {
                 </div>
 
                 <div className="bg-slate-950/40 p-2 rounded-lg border border-slate-800/50">
-                  <span className="text-slate-500 block text-[10px] flex items-center gap-1">
-                    <Compass size={11} className="text-slate-400" /> POSITION
+                  <span className="text-slate-500 block text-[10px] flex items-center justify-between gap-1">
+                    <span className="flex items-center gap-1">
+                      <Compass size={11} className="text-slate-400" /> POSITION
+                    </span>
+                    <button
+                      onClick={openGlossary}
+                      className="text-sky-400/80 hover:text-sky-300 underline decoration-dotted cursor-pointer"
+                      title="Ouvrir le glossaire (UA, temps-lumière, L2...)"
+                    >
+                      UA ?
+                    </button>
                   </span>
                   <span className="text-slate-200 font-bold block truncate">
                     {activeMission.distanceLabel}
                   </span>
-                  <span className="text-amber-400 text-[10px]">Télémétrie</span>
+                  <span className="text-amber-400 text-[10px] truncate block">
+                    {activeMission.lightTimeLabel}
+                  </span>
                 </div>
               </div>
 

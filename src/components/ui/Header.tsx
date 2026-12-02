@@ -53,7 +53,7 @@ export function Header() {
             Système Solaire <span className="text-sky-400 font-light">3D</span>
           </h1>
           <p className="text-[10px] sm:text-[11px] text-slate-400 font-mono tracking-tight">
-            Atlas spatial temps réel • 60 FPS Mobile
+            Atlas interactif du système solaire &amp; de l'exploration spatiale
           </p>
         </div>
       </div>
