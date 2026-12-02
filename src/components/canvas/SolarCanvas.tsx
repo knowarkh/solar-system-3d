@@ -5,6 +5,7 @@ import { Sun } from './Sun';
 import { Planet } from './Planet';
 import { OrbitLine } from './OrbitLine';
 import { FocusController } from './FocusController';
+import { MissionsLayer } from './MissionsLayer';
 import { PLANETS_DATA } from '../../data/planets';
 import { getVisualOrbitDistance } from '../../utils/scale';
 import { useSolarStore } from '../../store/solarStore';
@@ -69,6 +70,9 @@ export function SolarCanvas() {
         {PLANETS_DATA.map((planet) => (
           <Planet key={planet.id} planet={planet} />
         ))}
+
+        {/* Calque 3D des missions spatiales (Passées, En cours, À venir) */}
+        <MissionsLayer />
       </Canvas>
     </div>
   );

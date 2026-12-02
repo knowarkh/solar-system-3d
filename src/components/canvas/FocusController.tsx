@@ -5,6 +5,8 @@ import { useFrame } from '@react-three/fiber';
 import { CameraControls } from '@react-three/drei';
 import { useSolarStore } from '../../store/solarStore';
 import { PLANETS_DATA, SUN_DATA, findMoonWithParent } from '../../data/planets';
+import { findMissionById } from '../../data/missions';
+import { getMissionRegistryId } from '../../utils/trajectories';
 import { getVisualMoonRadius, getVisualRadius } from '../../utils/scale';
 import { getCelestialBodyPosition } from '../../utils/celestialRegistry';
 
@@ -15,6 +17,7 @@ const _currentTarget = new THREE.Vector3(0, 0, 0);
 export function FocusController() {
   const controlsRef = useRef<CameraControls>(null!);
   const selectedPlanetId = useSolarStore((state) => state.selectedPlanetId);
+  const selectedMissionId = useSolarStore((state) => state.selectedMissionId);
   const scaleMode = useSolarStore((state) => state.scaleMode);
 
   // Initialisation de la caméra à la première frame
@@ -24,9 +27,25 @@ export function FocusController() {
     }
   }, []);
 
-  // Déclenché à chaque changement d'astre sélectionné ou de mode d'échelle
+  // Déclenché à chaque changement d'astre/mission sélectionné ou de mode d'échelle
   useEffect(() => {
     if (!controlsRef.current) return;
+
+    if (selectedMissionId) {
+      // 0. Vue focalisée sur une mission spatiale (sonde, télescope ou rover)
+      const mission = findMissionById(selectedMissionId);
+      if (mission) {
+        const targetDistance =
+          mission.anchorMode === 'heliocentric'
+            ? scaleMode === 'logarithmic'
+              ? 48
+              : 140
+            : 12;
+        controlsRef.current.dollyTo(targetDistance, true);
+        controlsRef.current.rotatePolarTo(Math.PI / 2.5, true);
+      }
+      return;
+    }
 
     if (!selectedPlanetId) {
       // 1. Vue panoramique globale du système solaire
@@ -65,16 +84,24 @@ export function FocusController() {
         }
       }
     }
-  }, [selectedPlanetId, scaleMode]);
+  }, [selectedPlanetId, selectedMissionId, scaleMode]);
 
   // Priority -2 : Exécuté IMPÉRATIVEMENT :
-  // 1. APRÈS Planet.useFrame (priority -3) -> la position instantanée de l'astre est déjà à jour
-  // 2. AVANT Drei CameraControls.update (priority -1) -> la caméra utilisera la cible de la frame courante
+  // 1. APRÈS Planet.useFrame (-3) et MissionProbe.useFrame (-2.5) -> positions à jour
+  // 2. AVANT Drei CameraControls.update (-1) -> la caméra utilise la cible de la frame courante
   useFrame((_, delta) => {
     if (!controlsRef.current) return;
 
-    // Récupération de la position en temps réel de l'astre visé
-    if (!selectedPlanetId || selectedPlanetId === 'sun') {
+    // Récupération de la position en temps réel de la cible visée (mission ou astre)
+    if (selectedMissionId) {
+      const liveMissionPos = getCelestialBodyPosition(
+        getMissionRegistryId(selectedMissionId),
+        _planetPos
+      );
+      if (!liveMissionPos) {
+        _planetPos.set(0, 0, 0);
+      }
+    } else if (!selectedPlanetId || selectedPlanetId === 'sun') {
       _planetPos.set(0, 0, 0);
     } else {
       const livePos = getCelestialBodyPosition(selectedPlanetId, _planetPos);
