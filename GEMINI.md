@@ -19,7 +19,7 @@ L'utilisateur développe un atlas spatial 3D temps réel interactif, fluide et p
 ---
 
 ## Documentation & Spécifications Métier
-- Le cahier des charges officiel détaillé est consigné dans : [docs/cahier-des-charges.md](file:///home/admin/solar-system-3d/docs/cahier-des-charges.md).
+- Le cahier des charges officiel détaillé est consigné dans : [docs/cahier-des-charges.md](./docs/cahier-des-charges.md).
 - L'assistant doit systématiquement s'y référer pour valider les modèles de données orbitales, les caractéristiques physiques des planètes et lunes, les trajectoires de sondes et les jalons de roadmap.
 
 ---
@@ -77,7 +77,7 @@ L'utilisateur développe un atlas spatial 3D temps réel interactif, fluide et p
 
 2. **Documentation & Fiche Culture Tech (`docs/tech/`) :**
    - Créer ou enrichir une mini-fiche technique ciblée dans `docs/tech/` expliquant le concept technique mis en œuvre, les compromis d'ingénierie (*trade-offs*) et les pièges évités.
-   - Mettre à jour l'index centralisé de la documentation dans [docs/README.md](file:///home/admin/solar-system-3d/docs/README.md).
+   - Mettre à jour l'index centralisé de la documentation dans [docs/README.md](./docs/README.md).
 
 ---
 

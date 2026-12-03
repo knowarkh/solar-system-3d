@@ -54,13 +54,13 @@ npm run preview
 
 ### 4. Rigueur Typologique & Qualité de Code
 - **Zéro `any` :** Typage TypeScript strict pour toutes les constantes orbitales, coordonnées vectorielles, fiches d'astres et missions spatiales.
-- **Respect du Cahier des Charges :** Se référer obligatoirement à [docs/cahier-des-charges.md](file:///home/admin/solar-system-3d/docs/cahier-des-charges.md) et aux fiches techniques dans [docs/tech/](file:///home/admin/solar-system-3d/docs/tech/).
+- **Respect du Cahier des Charges :** Se référer obligatoirement à [docs/cahier-des-charges.md](./docs/cahier-des-charges.md) et aux fiches techniques dans [docs/tech/](./docs/tech/).
 
 ---
 
 ## 📚 Hub Documentaire Obligatoire
 Avant d'écrire ou modifier du code :
-1. Consulter [GEMINI.md](file:///home/admin/solar-system-3d/GEMINI.md) pour les directives de mentorat, la roadmap et la Définition de Terminé.
-2. Consulter [docs/cahier-des-charges.md](file:///home/admin/solar-system-3d/docs/cahier-des-charges.md) pour les spécifications fonctionnelles détaillées.
+1. Consulter [GEMINI.md](./GEMINI.md) pour les directives de mentorat, la roadmap et la Définition de Terminé.
+2. Consulter [docs/cahier-des-charges.md](./docs/cahier-des-charges.md) pour les spécifications fonctionnelles détaillées.
 3. Compléter la fiche technique correspondante dans `docs/tech/` à chaque implémentation majeure.
 
