@@ -31,6 +31,12 @@ export function Header() {
 
   const [isFullscreen, setIsFullscreen] = useState(false);
 
+  // Masquer le bouton Plein Écran sur iOS (API non supportée) et en mode PWA déjà standalone
+  const canUseFullscreen =
+    typeof document !== 'undefined' &&
+    Boolean(document.fullscreenEnabled) &&
+    !window.matchMedia('(display-mode: standalone)').matches;
+
   // Résolution du titre contextuel de la vue active (Soleil, planète, lune ou mission)
   const activeFocus = (() => {
     if (selectedMissionId) {
@@ -83,22 +89,22 @@ export function Header() {
   };
 
   return (
-    <header className="px-1.5 pt-1 pb-0 sm:px-4 sm:pt-3 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 pointer-events-none">
+    <header className="px-1.5 pt-1 pb-0 sm:px-4 sm:pt-3 flex flex-row justify-between items-center gap-2 pointer-events-none">
       {/* 1. Marque OU bouton contextuel « Vue système » lors d'un focus */}
-      <div className="flex items-center gap-2 min-w-0 max-w-full pointer-events-auto">
+      <div className="flex items-center gap-1.5 sm:gap-2 min-w-0 pointer-events-auto">
         {activeFocus ? (
-          <div className="flex items-center gap-2 min-w-0">
+          <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
             <button
               onClick={handleResetSystemView}
               title="Revenir à la vue panoramique du système solaire (Échap)"
               aria-label="Revenir à la vue système"
-              className="flex items-center gap-1.5 min-h-[36px] px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-900/90 hover:bg-slate-800 text-sky-300 hover:text-white border border-sky-500/40 backdrop-blur-md shadow-md transition-all cursor-pointer select-none shrink-0"
+              className="flex items-center gap-1.5 min-h-[34px] px-2.5 sm:px-3 py-1 rounded-xl text-xs font-semibold bg-slate-900/90 hover:bg-slate-800 text-sky-300 hover:text-white border border-sky-500/40 backdrop-blur-md shadow-md transition-all cursor-pointer select-none shrink-0"
             >
               <ArrowLeft size={14} />
-              <span>Vue système</span>
+              <span className="hidden sm:inline">Vue système</span>
             </button>
 
-            <div className="flex items-center gap-1.5 px-2.5 py-1.5 min-h-[36px] rounded-xl bg-slate-950/75 border border-slate-800/80 backdrop-blur-md min-w-0">
+            <div className="flex items-center gap-1.5 px-2 sm:px-2.5 py-1 min-h-[34px] rounded-xl bg-slate-950/75 border border-slate-800/80 backdrop-blur-md min-w-0">
               <span
                 className="w-2.5 h-2.5 rounded-full shrink-0"
                 style={{ backgroundColor: activeFocus.color }}
@@ -109,7 +115,7 @@ export function Header() {
             </div>
           </div>
         ) : (
-          <div className="flex items-center gap-2 sm:gap-3">
+          <div className="flex items-center gap-1.5 sm:gap-3 min-w-0">
             <img
               src="/logo.svg"
               alt="Logo Système Solaire 3D"
@@ -117,9 +123,11 @@ export function Header() {
               height={40}
               className="w-8 h-8 sm:w-10 sm:h-10 shrink-0 drop-shadow-[0_0_12px_rgba(56,189,248,0.28)] select-none"
             />
-            <div>
-              <h1 className="text-sm sm:text-xl font-black tracking-wider text-white uppercase drop-shadow-md flex items-center gap-1.5">
-                Système Solaire <span className="text-sky-400 font-light">3D</span>
+            <div className="min-w-0">
+              <h1 className="text-xs sm:text-xl font-black tracking-wider text-white uppercase drop-shadow-md flex items-center gap-1 truncate">
+                <span className="hidden sm:inline">Système</span>
+                <span>Solaire</span>
+                <span className="text-sky-400 font-light">3D</span>
               </h1>
               <p className="hidden sm:block text-[11px] text-slate-400 font-mono tracking-tight">
                 Atlas interactif du système solaire &amp; de l'exploration spatiale
@@ -129,40 +137,42 @@ export function Header() {
         )}
       </div>
 
-      {/* 2. Barre de filtres & commandes d'en-tête : Calques 3D | Échelle | Affichage & Aide */}
-      <div className="flex items-center gap-1 sm:gap-1 flex-wrap pointer-events-auto bg-slate-900/80 backdrop-blur-xl border border-slate-700/60 p-1 rounded-2xl shadow-lg">
-        {/* Calque 1 : Orbites filaires */}
-        <button
-          onClick={toggleShowOrbits}
-          title={showOrbits ? 'Masquer les orbites filaires (O)' : 'Afficher les orbites filaires (O)'}
-          aria-label={showOrbits ? 'Masquer les orbites' : 'Afficher les orbites'}
-          className={`flex items-center gap-1.5 min-h-[34px] px-2.5 sm:px-3 py-1 rounded-xl text-xs font-semibold transition-all cursor-pointer select-none ${
-            showOrbits
-              ? 'bg-sky-500/20 text-sky-200 ring-1 ring-sky-400/45'
-              : 'text-slate-400 hover:text-white hover:bg-slate-800/70'
-          }`}
-        >
-          {showOrbits ? <Eye size={13} className="text-sky-300" /> : <EyeOff size={13} />}
-          <span className="hidden sm:inline">Orbites</span>
-        </button>
-
-        {/* Calque 2 : Missions spatiales */}
+      {/* 2. Barre de filtres & commandes : 1 ligne d'icônes sur mobile, pilule complète sur desktop */}
+      <div className="flex items-center gap-0.5 sm:gap-1 shrink-0 pointer-events-auto bg-slate-900/80 backdrop-blur-xl border border-slate-700/60 p-1 rounded-2xl shadow-lg">
+        {/* Fonctionnalité phare : Missions spatiales (mise en avant visuelle) */}
         <button
           onClick={toggleShowMissions}
           title={
             showMissions
               ? 'Masquer le calque des missions spatiales (M)'
-              : 'Afficher les missions spatiales (M)'
+              : 'Explorer les missions spatiales (M)'
           }
           aria-label={showMissions ? 'Masquer les missions' : 'Afficher les missions'}
-          className={`flex items-center gap-1.5 min-h-[34px] px-2.5 sm:px-3 py-1 rounded-xl text-xs font-semibold transition-all cursor-pointer select-none ${
+          className={`flex items-center justify-center gap-1.5 min-h-[34px] w-8 sm:w-auto sm:px-3.5 py-1 rounded-xl text-xs font-bold tracking-wide transition-all cursor-pointer select-none ${
             showMissions
-              ? 'bg-sky-500/20 text-sky-200 ring-1 ring-sky-400/45'
+              ? 'bg-gradient-to-r from-amber-500/30 to-sky-500/30 text-white ring-1 ring-amber-400/70 shadow-sm shadow-amber-500/25'
+              : 'bg-amber-500/12 text-amber-200 ring-1 ring-amber-400/35 hover:bg-amber-500/20 hover:text-white hover:ring-amber-400/60'
+          }`}
+        >
+          <Rocket size={14} className={showMissions ? 'text-amber-300' : 'text-amber-400'} />
+          <span className="hidden sm:inline">Missions</span>
+        </button>
+
+        <div className="w-px h-4 bg-slate-700/70 mx-0.5" />
+
+        {/* Calque : Orbites filaires */}
+        <button
+          onClick={toggleShowOrbits}
+          title={showOrbits ? 'Masquer les orbites filaires (O)' : 'Afficher les orbites filaires (O)'}
+          aria-label={showOrbits ? 'Masquer les orbites' : 'Afficher les orbites'}
+          className={`flex items-center justify-center gap-1.5 min-h-[34px] w-8 sm:w-auto sm:px-3 py-1 rounded-xl text-xs font-medium transition-all cursor-pointer select-none ${
+            showOrbits
+              ? 'bg-sky-500/15 text-sky-300 ring-1 ring-sky-400/35'
               : 'text-slate-400 hover:text-white hover:bg-slate-800/70'
           }`}
         >
-          <Rocket size={13} className={showMissions ? 'text-sky-300' : 'text-amber-400'} />
-          <span>Missions</span>
+          {showOrbits ? <Eye size={14} className="text-sky-300" /> : <EyeOff size={14} />}
+          <span className="hidden sm:inline">Orbites</span>
         </button>
 
         <div className="hidden sm:block w-px h-4 bg-slate-700/70 mx-0.5" />
@@ -170,20 +180,22 @@ export function Header() {
         {/* Paramètre physique : Double Système d'Échelles */}
         <button
           onClick={toggleScaleMode}
-          title="Basculer entre l'échelle ergonomique (planètes visibles) et les distances astronomiques réelles"
-          className="flex items-center gap-1.5 min-h-[34px] px-2.5 py-1 rounded-xl text-xs font-semibold text-slate-200 hover:bg-slate-800/70 transition-all cursor-pointer select-none"
+          title={
+            scaleMode === 'logarithmic'
+              ? "Échelle Ergonomique active — Cliquer pour passer à l'échelle Réelle"
+              : "Échelle Réelle active — Cliquer pour passer à l'échelle Ergonomique"
+          }
+          aria-label={`Échelle ${scaleMode === 'logarithmic' ? 'ergonomique' : 'réelle'}`}
+          className={`flex items-center justify-center gap-1.5 min-h-[34px] w-8 sm:w-auto sm:px-2.5 py-1 rounded-xl text-xs font-semibold transition-all cursor-pointer select-none ${
+            scaleMode === 'real'
+              ? 'bg-amber-500/20 text-amber-200 ring-1 ring-amber-400/45 sm:bg-transparent sm:ring-0 sm:text-slate-200 sm:hover:bg-slate-800/70'
+              : 'text-slate-200 hover:bg-slate-800/70'
+          }`}
         >
-          <Sliders size={13} className="text-amber-400 shrink-0" />
+          <Sliders size={14} className="text-amber-400 shrink-0" />
           <span className="hidden md:inline text-slate-400 font-normal">Échelle :</span>
-          <span className="text-sky-400 uppercase tracking-wider text-[10px] sm:text-[11px]">
-            {scaleMode === 'logarithmic' ? (
-              <>
-                <span className="sm:hidden">Ergo</span>
-                <span className="hidden sm:inline">Ergonomique</span>
-              </>
-            ) : (
-              'Réelle'
-            )}
+          <span className="hidden sm:inline text-sky-400 uppercase tracking-wider text-[11px]">
+            {scaleMode === 'logarithmic' ? 'Ergonomique' : 'Réelle'}
           </span>
         </button>
 
@@ -210,15 +222,17 @@ export function Header() {
           <HelpCircle size={15} />
         </button>
 
-        {/* Mode Plein Écran */}
-        <button
-          onClick={toggleFullscreen}
-          title={isFullscreen ? 'Quitter le plein écran' : 'Passer en plein écran'}
-          aria-label={isFullscreen ? 'Quitter le plein écran' : 'Mode plein écran'}
-          className="flex items-center justify-center w-8 h-8 rounded-xl text-slate-300 hover:text-white hover:bg-slate-800/70 transition-all cursor-pointer select-none"
-        >
-          {isFullscreen ? <Minimize2 size={14} /> : <Maximize2 size={14} />}
-        </button>
+        {/* Mode Plein Écran (masqué automatiquement sur iOS et en PWA standalone) */}
+        {canUseFullscreen && (
+          <button
+            onClick={toggleFullscreen}
+            title={isFullscreen ? 'Quitter le plein écran' : 'Passer en plein écran'}
+            aria-label={isFullscreen ? 'Quitter le plein écran' : 'Mode plein écran'}
+            className="flex items-center justify-center w-8 h-8 rounded-xl text-slate-300 hover:text-white hover:bg-slate-800/70 transition-all cursor-pointer select-none"
+          >
+            {isFullscreen ? <Minimize2 size={14} /> : <Maximize2 size={14} />}
+          </button>
+        )}
       </div>
     </header>
   );
