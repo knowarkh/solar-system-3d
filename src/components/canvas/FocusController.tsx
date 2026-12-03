@@ -16,9 +16,11 @@ const _currentTarget = new THREE.Vector3(0, 0, 0);
 
 export function FocusController() {
   const controlsRef = useRef<CameraControls>(null!);
+  const targetDistanceRef = useRef<number>(275);
   const selectedPlanetId = useSolarStore((state) => state.selectedPlanetId);
   const selectedMissionId = useSolarStore((state) => state.selectedMissionId);
   const scaleMode = useSolarStore((state) => state.scaleMode);
+  const sheetSnap = useSolarStore((state) => state.sheetSnap);
 
   // Initialisation de la caméra à la première frame
   useEffect(() => {
@@ -41,6 +43,7 @@ export function FocusController() {
               ? 48
               : 140
             : 12;
+        targetDistanceRef.current = targetDistance;
         controlsRef.current.dollyTo(targetDistance, true);
         controlsRef.current.rotatePolarTo(Math.PI / 2.5, true);
       }
@@ -50,12 +53,14 @@ export function FocusController() {
     if (!selectedPlanetId) {
       // 1. Vue panoramique globale du système solaire
       const targetDistance = scaleMode === 'logarithmic' ? 275 : 500;
+      targetDistanceRef.current = targetDistance;
       controlsRef.current.dollyTo(targetDistance, true);
       controlsRef.current.rotatePolarTo(Math.PI / 4, true);
     } else if (selectedPlanetId === 'sun') {
       // 2. Vue focalisée sur le Soleil
       const radius = getVisualRadius(SUN_DATA.radiusKm, true, scaleMode);
       const targetDistance = radius * 3.6;
+      targetDistanceRef.current = targetDistance;
       controlsRef.current.dollyTo(targetDistance, true);
       controlsRef.current.rotatePolarTo(Math.PI / 2.3, true);
     } else {
@@ -66,6 +71,7 @@ export function FocusController() {
         const hasMoons = Boolean(planet.moons?.length);
         const multiplier = planet.hasRings ? 5.8 : hasMoons ? 4.8 : 3.8;
         const targetDistance = Math.max(radius * multiplier, 4.5);
+        targetDistanceRef.current = targetDistance;
         controlsRef.current.dollyTo(targetDistance, true);
         controlsRef.current.rotatePolarTo(Math.PI / 2.3, true);
       } else {
@@ -79,12 +85,31 @@ export function FocusController() {
             parentRadius
           );
           const targetDistance = Math.max(moonRadius * 5.2, 2.2);
+          targetDistanceRef.current = targetDistance;
           controlsRef.current.dollyTo(targetDistance, true);
           controlsRef.current.rotatePolarTo(Math.PI / 2.3, true);
         }
       }
     }
   }, [selectedPlanetId, selectedMissionId, scaleMode]);
+
+  // Décalage vertical de cadrage (setFocalOffset) synchronisé avec le BottomSheet :
+  // Déplace la planète dans la moitié supérieure visible sans jamais décentrer le pivot d'orbite
+  useEffect(() => {
+    if (!controlsRef.current) return;
+    const hasSelection = Boolean(selectedPlanetId || selectedMissionId);
+
+    if (!hasSelection || sheetSnap === 'pill') {
+      controlsRef.current.setFocalOffset(0, 0, 0, true);
+      return;
+    }
+
+    // Utiliser la distance cible (ou courante) pour un décalage proportionnel au FOV 45°
+    // En camera-controls, +y sur focalOffset abaisse la caméra -> l'astre monte à l'écran
+    const refDistance = targetDistanceRef.current;
+    const ratio = sheetSnap === 'half' ? 0.16 : 0.24;
+    controlsRef.current.setFocalOffset(0, refDistance * ratio, 0, true);
+  }, [selectedPlanetId, selectedMissionId, scaleMode, sheetSnap]);
 
   // Priority -2 : Exécuté IMPÉRATIVEMENT :
   // 1. APRÈS Planet.useFrame (-3) et MissionProbe.useFrame (-2.5) -> positions à jour

@@ -1,9 +1,10 @@
 // src/components/ui/PlanetQuickBar.tsx
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { useSolarStore } from '../../store/solarStore';
 import { PLANETS_DATA, SUN_DATA, findMoonWithParent } from '../../data/planets';
 import { formatLightTime } from '../../utils/formatters';
 import type { BodyCategory } from '../../types/solar';
+import { BottomSheet } from './BottomSheet';
 import {
   ChevronLeft,
   ChevronRight,
@@ -26,13 +27,12 @@ export function PlanetQuickBar() {
   const selectedPlanetId = useSolarStore((state) => state.selectedPlanetId);
   const setSelectedPlanetId = useSolarStore((state) => state.setSelectedPlanetId);
   const setSelectedMissionId = useSolarStore((state) => state.setSelectedMissionId);
+  const sheetSnap = useSolarStore((state) => state.sheetSnap);
+  const setSheetSnap = useSolarStore((state) => state.setSheetSnap);
   const togglePause = useSolarStore((state) => state.togglePause);
   const toggleShowOrbits = useSolarStore((state) => state.toggleShowOrbits);
   const toggleShowMissions = useSolarStore((state) => state.toggleShowMissions);
   const openGlossary = useSolarStore((state) => state.openGlossary);
-
-  // État dérivé pur : l'astre déplié correspond à l'identifiant stocké (zéro setState dans un useEffect)
-  const [expandedPlanetId, setExpandedPlanetId] = useState<string | null>(null);
 
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const buttonRefs = useRef<Map<string, HTMLButtonElement>>(new Map());
@@ -43,11 +43,11 @@ export function PlanetQuickBar() {
   const activeMoon = activeMoonMatch?.moon ?? null;
   const activeMoonParent = activeMoonMatch?.parent ?? null;
 
-  const activeSelectionId = activeBody?.id ?? activeMoon?.id ?? null;
-  const isExpanded = activeSelectionId !== null && expandedPlanetId === activeSelectionId;
-  const toggleExpanded = () => {
-    setExpandedPlanetId(isExpanded ? null : activeSelectionId);
+  const cycleSheetSnap = () => {
+    setSheetSnap(sheetSnap === 'pill' ? 'half' : sheetSnap === 'half' ? 'full' : 'pill');
   };
+  const snapButtonLabel =
+    sheetSnap === 'pill' ? 'Détails' : sheetSnap === 'half' ? 'Agrandir' : 'Réduire';
 
   // Auto-scroll pour centrer le bouton de l'astre sélectionné (ou de la planète hôte d'une lune)
   useEffect(() => {
@@ -134,377 +134,363 @@ export function PlanetQuickBar() {
 
   return (
     <div className="flex flex-col gap-2 max-w-full pointer-events-auto select-none">
-      {/* 1A. BOTTOM-SHEET SATELLITE NATUREL (Lune sélectionnée) */}
+      {/* 1A. BOTTOM-SHEET TACTILE 3 CRANS — SATELLITE NATUREL (Lune sélectionnée) */}
       {activeMoon && activeMoonParent && (
-        <div
-          className="bg-slate-900/90 backdrop-blur-2xl border p-3 sm:p-4 rounded-2xl shadow-2xl flex flex-col gap-2.5 text-white transition-all duration-300 ease-out animate-in fade-in slide-in-from-bottom-2"
-          style={{
-            borderColor: `${accentColor}55`,
-            boxShadow: `0 16px 36px -12px ${accentColor}25, 0 0 1px 1px ${accentColor}30`,
-          }}
-        >
-          <div className="flex items-center justify-between gap-2">
-            <div
-              className="flex items-center gap-2 min-w-0 cursor-pointer flex-1"
-              onClick={toggleExpanded}
-              title="Cliquez pour déplier / replier les données du satellite"
-            >
-              <span
-                className="w-3 h-3 rounded-full shrink-0 shadow-lg ring-2 ring-white/20"
-                style={{ backgroundColor: activeMoon.color }}
-              />
-              <div className="flex items-baseline gap-1.5 truncate">
-                <h3 className="font-bold text-sm sm:text-base tracking-wide truncate" style={{ color: activeMoon.color }}>
-                  {activeMoon.name}
-                </h3>
-                <span className="hidden xs:inline-block px-1.5 py-0.5 rounded-md text-[9px] font-mono uppercase tracking-wider border bg-indigo-500/20 text-indigo-300 border-indigo-500/40">
-                  Lune de {activeMoonParent.name}
-                </span>
+        <BottomSheet
+          accentColor={accentColor}
+          onClose={() => setSelectedPlanetId(null)}
+          header={
+            <div className="flex items-center justify-between gap-2">
+              <div
+                className="flex items-center gap-2 min-w-0 cursor-pointer flex-1"
+                onClick={cycleSheetSnap}
+                title="Appuyez ou glissez pour ajuster la fiche"
+              >
+                <span
+                  className="w-3 h-3 rounded-full shrink-0 shadow-lg ring-2 ring-white/20"
+                  style={{ backgroundColor: activeMoon.color }}
+                />
+                <div className="flex items-baseline gap-1.5 truncate">
+                  <h3
+                    className="font-bold text-sm sm:text-base tracking-wide truncate"
+                    style={{ color: activeMoon.color }}
+                  >
+                    {activeMoon.name}
+                  </h3>
+                  <span className="hidden xs:inline-block px-1.5 py-0.5 rounded-md text-[9px] font-mono uppercase tracking-wider border bg-indigo-500/20 text-indigo-300 border-indigo-500/40">
+                    Lune de {activeMoonParent.name}
+                  </span>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-1 shrink-0">
+                <button
+                  onClick={() => setSelectedPlanetId(activeMoonParent.id)}
+                  className="flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-medium text-sky-300 hover:text-white bg-sky-500/15 hover:bg-sky-500/30 border border-sky-500/40 transition-all cursor-pointer"
+                  title={`Revenir à ${activeMoonParent.name}`}
+                >
+                  <ArrowLeft size={13} />
+                  <span>{activeMoonParent.name}</span>
+                </button>
+
+                <button
+                  onClick={cycleSheetSnap}
+                  className="flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-medium text-slate-300 hover:text-white bg-slate-800/60 hover:bg-slate-800 border border-slate-700/60 transition-all cursor-pointer"
+                  aria-label={snapButtonLabel}
+                >
+                  <span className="hidden sm:inline text-[11px] font-mono">{snapButtonLabel}</span>
+                  {sheetSnap === 'full' ? <ChevronDown size={14} /> : <ChevronUp size={14} />}
+                </button>
+
+                <button
+                  onClick={() => setSelectedPlanetId(null)}
+                  className="p-1.5 rounded-lg text-slate-400 hover:text-rose-300 hover:bg-rose-950/40 transition-colors ml-0.5 cursor-pointer"
+                  title="Revenir à la vue globale (Échap)"
+                  aria-label="Fermer la fiche"
+                >
+                  <X size={16} />
+                </button>
               </div>
             </div>
-
-            <div className="flex items-center gap-1 shrink-0">
-              <button
-                onClick={() => setSelectedPlanetId(activeMoonParent.id)}
-                className="flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-medium text-sky-300 hover:text-white bg-sky-500/15 hover:bg-sky-500/30 border border-sky-500/40 transition-all cursor-pointer"
-                title={`Revenir à ${activeMoonParent.name}`}
-              >
-                <ArrowLeft size={13} />
-                <span>{activeMoonParent.name}</span>
-              </button>
-
-              <button
-                onClick={toggleExpanded}
-                className="flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-medium text-slate-300 hover:text-white bg-slate-800/60 hover:bg-slate-800 border border-slate-700/60 transition-all cursor-pointer"
-                aria-label={isExpanded ? 'Réduire la fiche' : 'Déplier la fiche'}
-              >
-                <span className="hidden sm:inline text-[11px] font-mono">
-                  {isExpanded ? 'Réduire' : 'Détails'}
+          }
+          subHeader={
+            activeMoonParent.moons && activeMoonParent.moons.length > 1 ? (
+              <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar touch-pan-x pt-0.5">
+                <span className="text-[10px] font-mono uppercase tracking-wider text-slate-500 flex items-center gap-1 shrink-0">
+                  <MoonIcon size={11} /> Lunes :
                 </span>
-                {isExpanded ? <ChevronDown size={14} /> : <ChevronUp size={14} />}
-              </button>
+                {activeMoonParent.moons.map((m) => (
+                  <button
+                    key={m.id}
+                    onClick={() => setSelectedPlanetId(m.id)}
+                    className={`flex items-center gap-1.5 px-2 py-0.5 rounded-lg text-[11px] font-medium whitespace-nowrap transition-all cursor-pointer shrink-0 border ${
+                      m.id === activeMoon.id
+                        ? 'bg-sky-500/25 text-sky-200 border-sky-400/50'
+                        : 'bg-slate-800/60 text-slate-300 border-slate-700/50 hover:text-white hover:bg-slate-800'
+                    }`}
+                  >
+                    <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: m.color }} />
+                    <span>{m.name}</span>
+                  </button>
+                ))}
+              </div>
+            ) : undefined
+          }
+        >
+          <div className="flex flex-col gap-2.5 animate-in fade-in duration-200">
+            <div className="flex items-start gap-2 bg-slate-950/50 p-2.5 rounded-xl border border-slate-800/60">
+              <Sparkles size={14} className="text-amber-400 shrink-0 mt-0.5" />
+              <p className="text-xs text-slate-200 leading-relaxed font-sans">
+                {activeMoon.funFact}
+              </p>
+            </div>
 
-              <button
-                onClick={() => setSelectedPlanetId(null)}
-                className="p-1.5 rounded-lg text-slate-400 hover:text-rose-300 hover:bg-rose-950/40 transition-colors ml-0.5 cursor-pointer"
-                title="Revenir à la vue globale (Échap)"
-                aria-label="Fermer la fiche"
-              >
-                <X size={16} />
-              </button>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px] font-mono text-slate-400">
+              <div className="bg-slate-950/40 p-2 rounded-lg border border-slate-800/50">
+                <span className="text-slate-500 block text-[10px] flex items-center gap-1">
+                  <Scale size={11} className="text-slate-400" /> RAYON
+                </span>
+                <span className="text-slate-200 font-bold block">
+                  {activeMoon.radiusKm.toLocaleString('fr-FR')} km
+                </span>
+                <span className="text-sky-400 text-[10px]">
+                  {(activeMoon.radiusKm / 1737.4).toFixed(2)}× la Lune
+                </span>
+              </div>
+
+              <div className="bg-slate-950/40 p-2 rounded-lg border border-slate-800/50">
+                <span className="text-slate-500 block text-[10px] flex items-center gap-1">
+                  <Compass size={11} className="text-slate-400" /> ORBITE
+                </span>
+                <span className="text-slate-200 font-bold block">
+                  {activeMoon.orbitDistanceKm.toLocaleString('fr-FR')} km
+                </span>
+                <span className="text-amber-400 text-[10px]">
+                  {formatLightTime(activeMoon.orbitDistanceKm)}
+                </span>
+              </div>
+
+              <div className="bg-slate-950/40 p-2 rounded-lg border border-slate-800/50">
+                <span className="text-slate-500 block text-[10px] flex items-center gap-1">
+                  <Orbit size={11} className="text-slate-400" /> RÉVOLUTION
+                </span>
+                <span className="text-slate-200 font-bold block">
+                  {Math.abs(activeMoon.orbitalPeriodDays).toLocaleString('fr-FR')} j
+                </span>
+                <span className="text-slate-500 text-[10px]">
+                  {activeMoon.orbitalPeriodDays < 0 ? 'Orbite rétrograde' : 'Orbite prograde'}
+                </span>
+              </div>
+
+              <div className="bg-slate-950/40 p-2 rounded-lg border border-slate-800/50">
+                <span className="text-slate-500 block text-[10px] flex items-center gap-1">
+                  <Thermometer size={11} className="text-slate-400" /> TEMP. &amp; SURFACE
+                </span>
+                <span className="text-slate-200 font-bold block">
+                  {activeMoon.meanTemperatureC > 0 ? `+${activeMoon.meanTemperatureC}` : activeMoon.meanTemperatureC} °C
+                </span>
+                <span className="text-slate-500 text-[10px] truncate block">
+                  {activeMoon.surfaceComposition.slice(0, 2).join(', ')}
+                </span>
+              </div>
             </div>
           </div>
-
-          {/* Accès rapide aux lunes sœurs */}
-          {activeMoonParent.moons && activeMoonParent.moons.length > 1 && (
-            <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-0.5">
-              <span className="text-[10px] font-mono uppercase tracking-wider text-slate-500 flex items-center gap-1 shrink-0">
-                <MoonIcon size={11} /> Lunes :
-              </span>
-              {activeMoonParent.moons.map((m) => (
-                <button
-                  key={m.id}
-                  onClick={() => setSelectedPlanetId(m.id)}
-                  className={`flex items-center gap-1.5 px-2 py-0.5 rounded-lg text-[11px] font-medium whitespace-nowrap transition-all cursor-pointer shrink-0 border ${
-                    m.id === activeMoon.id
-                      ? 'bg-sky-500/25 text-sky-200 border-sky-400/50'
-                      : 'bg-slate-800/60 text-slate-300 border-slate-700/50 hover:text-white hover:bg-slate-800'
-                  }`}
-                >
-                  <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: m.color }} />
-                  <span>{m.name}</span>
-                </button>
-              ))}
-            </div>
-          )}
-
-          {isExpanded && (
-            <div className="flex flex-col gap-2.5 pt-2 border-t border-slate-800/80 animate-in fade-in duration-200">
-              <div className="flex items-start gap-2 bg-slate-950/50 p-2.5 rounded-xl border border-slate-800/60">
-                <Sparkles size={14} className="text-amber-400 shrink-0 mt-0.5" />
-                <p className="text-xs text-slate-200 leading-relaxed font-sans">
-                  {activeMoon.funFact}
-                </p>
-              </div>
-
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px] font-mono text-slate-400">
-                <div className="bg-slate-950/40 p-2 rounded-lg border border-slate-800/50">
-                  <span className="text-slate-500 block text-[10px] flex items-center gap-1">
-                    <Scale size={11} className="text-slate-400" /> RAYON
-                  </span>
-                  <span className="text-slate-200 font-bold block">
-                    {activeMoon.radiusKm.toLocaleString('fr-FR')} km
-                  </span>
-                  <span className="text-sky-400 text-[10px]">
-                    {(activeMoon.radiusKm / 1737.4).toFixed(2)}× la Lune
-                  </span>
-                </div>
-
-                <div className="bg-slate-950/40 p-2 rounded-lg border border-slate-800/50">
-                  <span className="text-slate-500 block text-[10px] flex items-center gap-1">
-                    <Compass size={11} className="text-slate-400" /> ORBITE
-                  </span>
-                  <span className="text-slate-200 font-bold block">
-                    {activeMoon.orbitDistanceKm.toLocaleString('fr-FR')} km
-                  </span>
-                  <span className="text-amber-400 text-[10px]">
-                    {formatLightTime(activeMoon.orbitDistanceKm)}
-                  </span>
-                </div>
-
-                <div className="bg-slate-950/40 p-2 rounded-lg border border-slate-800/50">
-                  <span className="text-slate-500 block text-[10px] flex items-center gap-1">
-                    <Orbit size={11} className="text-slate-400" /> RÉVOLUTION
-                  </span>
-                  <span className="text-slate-200 font-bold block">
-                    {Math.abs(activeMoon.orbitalPeriodDays).toLocaleString('fr-FR')} j
-                  </span>
-                  <span className="text-slate-500 text-[10px]">
-                    {activeMoon.orbitalPeriodDays < 0 ? 'Orbite rétrograde' : 'Orbite prograde'}
-                  </span>
-                </div>
-
-                <div className="bg-slate-950/40 p-2 rounded-lg border border-slate-800/50">
-                  <span className="text-slate-500 block text-[10px] flex items-center gap-1">
-                    <Thermometer size={11} className="text-slate-400" /> TEMP. & SURFACE
-                  </span>
-                  <span className="text-slate-200 font-bold block">
-                    {activeMoon.meanTemperatureC > 0 ? `+${activeMoon.meanTemperatureC}` : activeMoon.meanTemperatureC} °C
-                  </span>
-                  <span className="text-slate-500 text-[10px] truncate block">
-                    {activeMoon.surfaceComposition.slice(0, 2).join(', ')}
-                  </span>
-                </div>
-              </div>
-            </div>
-          )}
-        </div>
+        </BottomSheet>
       )}
 
-      {/* 1B. BOTTOM-SHEET TACTILE RÉTRACTABLE (Planète / Soleil) */}
+      {/* 1B. BOTTOM-SHEET TACTILE 3 CRANS — PLANÈTE / SOLEIL */}
       {activeBody && (
-        <div
-          className="bg-slate-900/90 backdrop-blur-2xl border p-3 sm:p-4 rounded-2xl shadow-2xl flex flex-col gap-2.5 text-white transition-all duration-300 ease-out animate-in fade-in slide-in-from-bottom-2"
-          style={{
-            borderColor: `${accentColor}55`,
-            boxShadow: `0 16px 36px -12px ${accentColor}25, 0 0 1px 1px ${accentColor}30`,
-          }}
-        >
-          {/* En-tête de la Bottom-Sheet (Toujours visible en Peek mode) */}
-          <div className="flex items-center justify-between gap-2">
-            {/* Infos rapides & Badges relatifs */}
-            <div
-              className="flex items-center gap-2 min-w-0 cursor-pointer flex-1"
-              onClick={toggleExpanded}
-              title="Cliquez pour déplier / replier les données complètes"
-            >
-              <span
-                className="w-3.5 h-3.5 rounded-full shrink-0 shadow-lg ring-2 ring-white/20 animate-pulse"
-                style={{ backgroundColor: activeBody.color }}
-              />
-
-              <div className="flex items-baseline gap-1.5 truncate">
-                <h3 className="font-bold text-sm sm:text-base tracking-wide truncate" style={{ color: activeBody.color }}>
-                  {activeBody.name}
-                </h3>
-
-                {/* Badge de catégorie */}
+        <BottomSheet
+          accentColor={accentColor}
+          onClose={() => setSelectedPlanetId(null)}
+          header={
+            <div className="flex items-center justify-between gap-2">
+              <div
+                className="flex items-center gap-2 min-w-0 cursor-pointer flex-1"
+                onClick={cycleSheetSnap}
+                title="Appuyez ou glissez pour ajuster la fiche"
+              >
                 <span
-                  className={`hidden xs:inline-block px-1.5 py-0.5 rounded-md text-[9px] font-mono uppercase tracking-wider border ${getCategoryBadgeColor(
-                    activeBody.category
-                  )}`}
-                >
-                  {getCategoryLabel(activeBody.category)}
-                </span>
+                  className="w-3.5 h-3.5 rounded-full shrink-0 shadow-lg ring-2 ring-white/20 animate-pulse"
+                  style={{ backgroundColor: activeBody.color }}
+                />
+
+                <div className="flex items-baseline gap-1.5 truncate">
+                  <h3
+                    className="font-bold text-sm sm:text-base tracking-wide truncate"
+                    style={{ color: activeBody.color }}
+                  >
+                    {activeBody.name}
+                  </h3>
+
+                  <span
+                    className={`hidden xs:inline-block px-1.5 py-0.5 rounded-md text-[9px] font-mono uppercase tracking-wider border ${getCategoryBadgeColor(
+                      activeBody.category
+                    )}`}
+                  >
+                    {getCategoryLabel(activeBody.category)}
+                  </span>
+                </div>
+
+                <div className="hidden sm:flex items-center gap-1.5 text-[11px] font-mono text-slate-300 pl-1">
+                  <span className="px-1.5 py-0.5 bg-slate-800/80 rounded-md border border-slate-700/60">
+                    {activeBody.earthComparison.radiusRatio > 0
+                      ? `${activeBody.earthComparison.radiusRatio}× Terre`
+                      : '1.0× Terre'}
+                  </span>
+                  {activeBody.earthComparison.distanceAU > 0 && (
+                    <span className="px-1.5 py-0.5 bg-slate-800/80 rounded-md border border-slate-700/60 text-sky-300">
+                      {activeBody.earthComparison.distanceAU} UA
+                    </span>
+                  )}
+                </div>
               </div>
 
-              {/* Badges comparatifs compacts "vs Terre" (Visibles dès le mode Peek) */}
-              <div className="hidden sm:flex items-center gap-1.5 text-[11px] font-mono text-slate-300 pl-1">
-                <span className="px-1.5 py-0.5 bg-slate-800/80 rounded-md border border-slate-700/60">
-                  {activeBody.earthComparison.radiusRatio > 0
-                    ? `${activeBody.earthComparison.radiusRatio}× Terre`
-                    : '1.0× Terre'}
-                </span>
-                {activeBody.earthComparison.distanceAU > 0 && (
-                  <span className="px-1.5 py-0.5 bg-slate-800/80 rounded-md border border-slate-700/60 text-sky-300">
-                    {activeBody.earthComparison.distanceAU} UA
-                  </span>
-                )}
+              <div className="flex items-center gap-1 shrink-0">
+                <button
+                  onClick={handlePrev}
+                  className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800/80 transition-colors cursor-pointer"
+                  title="Astre précédent (Flèche Gauche)"
+                  aria-label="Astre précédent"
+                >
+                  <ChevronLeft size={16} />
+                </button>
+                <button
+                  onClick={handleNext}
+                  className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800/80 transition-colors cursor-pointer"
+                  title="Astre suivant (Flèche Droite)"
+                  aria-label="Astre suivant"
+                >
+                  <ChevronRight size={16} />
+                </button>
+
+                <button
+                  onClick={cycleSheetSnap}
+                  className="flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-medium text-slate-300 hover:text-white bg-slate-800/60 hover:bg-slate-800 border border-slate-700/60 transition-all cursor-pointer"
+                  title="Changer la hauteur de la fiche (Pilule / 40% / 85%)"
+                  aria-label={snapButtonLabel}
+                >
+                  <span className="hidden sm:inline text-[11px] font-mono">{snapButtonLabel}</span>
+                  {sheetSnap === 'full' ? <ChevronDown size={14} /> : <ChevronUp size={14} />}
+                </button>
+
+                <button
+                  onClick={() => setSelectedPlanetId(null)}
+                  className="p-1.5 rounded-lg text-slate-400 hover:text-rose-300 hover:bg-rose-950/40 transition-colors ml-0.5 cursor-pointer"
+                  title="Revenir à la vue globale (Échap)"
+                  aria-label="Fermer la fiche"
+                >
+                  <X size={16} />
+                </button>
               </div>
             </div>
-
-            {/* Commandes rapides : Naviguer, Pliage/Dépliage & Fermer */}
-            <div className="flex items-center gap-1 shrink-0">
-              <button
-                onClick={handlePrev}
-                className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800/80 transition-colors cursor-pointer"
-                title="Astre précédent (Flèche Gauche)"
-                aria-label="Astre précédent"
-              >
-                <ChevronLeft size={16} />
-              </button>
-              <button
-                onClick={handleNext}
-                className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800/80 transition-colors cursor-pointer"
-                title="Astre suivant (Flèche Droite)"
-                aria-label="Astre suivant"
-              >
-                <ChevronRight size={16} />
-              </button>
-
-              {/* Bouton de bascule Peek / Déplié */}
-              <button
-                onClick={toggleExpanded}
-                className="flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-medium text-slate-300 hover:text-white bg-slate-800/60 hover:bg-slate-800 border border-slate-700/60 transition-all cursor-pointer"
-                title={isExpanded ? 'Réduire la fiche (libérer la vue 3D)' : 'Afficher les données complètes'}
-                aria-label={isExpanded ? 'Réduire la fiche' : 'Déplier la fiche'}
-              >
-                <span className="hidden sm:inline text-[11px] font-mono">
-                  {isExpanded ? 'Réduire' : 'Détails'}
+          }
+          subHeader={
+            activeBody.moons && activeBody.moons.length > 0 ? (
+              <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar touch-pan-x pt-0.5">
+                <span className="text-[10px] font-mono uppercase tracking-wider text-slate-400 flex items-center gap-1 shrink-0">
+                  <MoonIcon size={11} className="text-sky-400" /> Satellites :
                 </span>
-                {isExpanded ? <ChevronDown size={14} /> : <ChevronUp size={14} />}
-              </button>
+                {activeBody.moons.map((moon) => (
+                  <button
+                    key={moon.id}
+                    onClick={() => setSelectedPlanetId(moon.id)}
+                    className="flex items-center gap-1.5 px-2 py-0.5 rounded-lg text-[11px] font-medium whitespace-nowrap bg-slate-800/70 hover:bg-sky-500/25 text-slate-200 hover:text-sky-200 border border-slate-700/60 hover:border-sky-400/50 transition-all cursor-pointer shrink-0"
+                    title={`Inspecter ${moon.name}`}
+                  >
+                    <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: moon.color }} />
+                    <span>{moon.name}</span>
+                  </button>
+                ))}
+              </div>
+            ) : undefined
+          }
+        >
+          <div className="flex flex-col gap-2.5 animate-in fade-in duration-200">
+            {/* Anecdote pédagogique marquante */}
+            <div className="flex items-start gap-2 bg-slate-950/50 p-2.5 rounded-xl border border-slate-800/60">
+              <Sparkles size={14} className="text-amber-400 shrink-0 mt-0.5" />
+              <p className="text-xs text-slate-200 leading-relaxed font-sans">
+                {activeBody.funFact}
+              </p>
+            </div>
 
-              {/* Fermer la fiche */}
-              <button
-                onClick={() => setSelectedPlanetId(null)}
-                className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-rose-950/40 hover:text-rose-300 transition-colors ml-0.5 cursor-pointer"
-                title="Revenir à la vue globale (Échap)"
-                aria-label="Fermer la fiche"
-              >
-                <X size={16} />
-              </button>
+            {/* Grille télémétrique complète avec repères relatifs à la Terre */}
+            <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-5 gap-2 text-[11px] font-mono text-slate-400">
+              {/* 1. Rayon */}
+              <div className="bg-slate-950/40 p-2 rounded-lg border border-slate-800/50">
+                <span className="text-slate-500 block text-[10px] flex items-center gap-1">
+                  <Scale size={11} className="text-slate-400" /> RAYON
+                </span>
+                <span className="text-slate-200 font-bold block">
+                  {activeBody.radiusKm.toLocaleString('fr-FR')} km
+                </span>
+                <span className="text-sky-400 text-[10px]">
+                  {activeBody.earthComparison.radiusRatio}× la Terre
+                </span>
+              </div>
+
+              {/* 2. Distance du Soleil */}
+              <div className="bg-slate-950/40 p-2 rounded-lg border border-slate-800/50">
+                <span className="text-slate-500 block text-[10px] flex items-center justify-between gap-1">
+                  <span className="flex items-center gap-1">
+                    <Compass size={11} className="text-slate-400" /> DISTANCE SOLEIL
+                  </span>
+                  <button
+                    onClick={openGlossary}
+                    className="text-sky-400/80 hover:text-sky-300 underline decoration-dotted cursor-pointer"
+                    title="Qu'est-ce qu'une UA et le temps-lumière ?"
+                  >
+                    UA ?
+                  </button>
+                </span>
+                <span className="text-slate-200 font-bold block">
+                  {activeBody.orbitDistanceMillionKm > 0
+                    ? `${activeBody.orbitDistanceMillionKm.toLocaleString('fr-FR')} M km`
+                    : 'Origine (0 km)'}
+                </span>
+                <span className="text-amber-400 text-[10px] block truncate">
+                  {activeBody.earthComparison.distanceAU > 0
+                    ? `${activeBody.earthComparison.distanceAU} UA • ${formatLightTime(
+                        activeBody.orbitDistanceMillionKm * 1_000_000
+                      )}`
+                    : '0 UA'}
+                </span>
+              </div>
+
+              {/* 3. Période Orbitale */}
+              <div className="bg-slate-950/40 p-2 rounded-lg border border-slate-800/50">
+                <span className="text-slate-500 block text-[10px] flex items-center gap-1">
+                  <Orbit size={11} className="text-slate-400" /> RÉVOLUTION
+                </span>
+                <span className="text-slate-200 font-bold block truncate">
+                  {activeBody.earthComparison.orbitalPeriodHuman}
+                </span>
+                <span className="text-slate-500 text-[10px]">
+                  {activeBody.orbitalPeriodDays > 0 ? `${activeBody.orbitalPeriodDays} j` : 'Centre'}
+                </span>
+              </div>
+
+              {/* 4. Gravité de surface */}
+              <div className="bg-slate-950/40 p-2 rounded-lg border border-slate-800/50">
+                <span className="text-slate-500 block text-[10px] flex items-center gap-1">
+                  <Scale size={11} className="text-slate-400" /> GRAVITÉ SURFACE
+                </span>
+                <span className="text-slate-200 font-bold block">
+                  {activeBody.earthComparison.gravityRatio} g
+                </span>
+                <span className="text-emerald-400 text-[10px]">
+                  {activeBody.earthComparison.gravityRatio === 1.0
+                    ? 'Référence terrestre'
+                    : `${Math.round(activeBody.earthComparison.gravityRatio * 100)}% de la Terre`}
+                </span>
+              </div>
+
+              {/* 5. Température Moyenne */}
+              <div className="col-span-2 sm:col-span-4 lg:col-span-1 bg-slate-950/40 p-2 rounded-lg border border-slate-800/50">
+                <span className="text-slate-500 block text-[10px] flex items-center gap-1">
+                  <Thermometer size={11} className="text-slate-400" /> TEMP. MOYENNE
+                </span>
+                <span className="text-slate-200 font-bold block">
+                  {activeBody.meanTemperatureC > 0
+                    ? `+${activeBody.meanTemperatureC}`
+                    : activeBody.meanTemperatureC}{' '}
+                  °C
+                </span>
+                <span className="text-slate-500 text-[10px] truncate block">
+                  {activeBody.atmosphericComposition.slice(0, 2).join(', ')}
+                </span>
+              </div>
             </div>
           </div>
-
-          {/* Barre d'accès rapide aux satellites naturels majeurs de la planète */}
-          {activeBody.moons && activeBody.moons.length > 0 && (
-            <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-0.5">
-              <span className="text-[10px] font-mono uppercase tracking-wider text-slate-400 flex items-center gap-1 shrink-0">
-                <MoonIcon size={11} className="text-sky-400" /> Satellites :
-              </span>
-              {activeBody.moons.map((moon) => (
-                <button
-                  key={moon.id}
-                  onClick={() => setSelectedPlanetId(moon.id)}
-                  className="flex items-center gap-1.5 px-2 py-0.5 rounded-lg text-[11px] font-medium whitespace-nowrap bg-slate-800/70 hover:bg-sky-500/25 text-slate-200 hover:text-sky-200 border border-slate-700/60 hover:border-sky-400/50 transition-all cursor-pointer shrink-0"
-                  title={`Inspecter ${moon.name}`}
-                >
-                  <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: moon.color }} />
-                  <span>{moon.name}</span>
-                </button>
-              ))}
-            </div>
-          )}
-
-          {/* Corps complet de la Bottom-Sheet (Visible uniquement en mode déplié) */}
-          {isExpanded && (
-            <div className="flex flex-col gap-2.5 pt-2 border-t border-slate-800/80 animate-in fade-in duration-200">
-              {/* Anecdote pédagogique marquante */}
-              <div className="flex items-start gap-2 bg-slate-950/50 p-2.5 rounded-xl border border-slate-800/60">
-                <Sparkles size={14} className="text-amber-400 shrink-0 mt-0.5" />
-                <p className="text-xs text-slate-200 leading-relaxed font-sans">
-                  {activeBody.funFact}
-                </p>
-              </div>
-
-              {/* Grille télémétrique complète avec repères relatifs à la Terre */}
-              <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-5 gap-2 text-[11px] font-mono text-slate-400">
-                {/* 1. Rayon */}
-                <div className="bg-slate-950/40 p-2 rounded-lg border border-slate-800/50">
-                  <span className="text-slate-500 block text-[10px] flex items-center gap-1">
-                    <Scale size={11} className="text-slate-400" /> RAYON
-                  </span>
-                  <span className="text-slate-200 font-bold block">
-                    {activeBody.radiusKm.toLocaleString('fr-FR')} km
-                  </span>
-                  <span className="text-sky-400 text-[10px]">
-                    {activeBody.earthComparison.radiusRatio}× la Terre
-                  </span>
-                </div>
-
-                {/* 2. Distance du Soleil */}
-                <div className="bg-slate-950/40 p-2 rounded-lg border border-slate-800/50">
-                  <span className="text-slate-500 block text-[10px] flex items-center justify-between gap-1">
-                    <span className="flex items-center gap-1">
-                      <Compass size={11} className="text-slate-400" /> DISTANCE SOLEIL
-                    </span>
-                    <button
-                      onClick={openGlossary}
-                      className="text-sky-400/80 hover:text-sky-300 underline decoration-dotted cursor-pointer"
-                      title="Qu'est-ce qu'une UA et le temps-lumière ?"
-                    >
-                      UA ?
-                    </button>
-                  </span>
-                  <span className="text-slate-200 font-bold block">
-                    {activeBody.orbitDistanceMillionKm > 0
-                      ? `${activeBody.orbitDistanceMillionKm.toLocaleString('fr-FR')} M km`
-                      : 'Origine (0 km)'}
-                  </span>
-                  <span className="text-amber-400 text-[10px] block truncate">
-                    {activeBody.earthComparison.distanceAU > 0
-                      ? `${activeBody.earthComparison.distanceAU} UA • ${formatLightTime(
-                          activeBody.orbitDistanceMillionKm * 1_000_000
-                        )}`
-                      : '0 UA'}
-                  </span>
-                </div>
-
-                {/* 3. Période Orbitale */}
-                <div className="bg-slate-950/40 p-2 rounded-lg border border-slate-800/50">
-                  <span className="text-slate-500 block text-[10px] flex items-center gap-1">
-                    <Orbit size={11} className="text-slate-400" /> RÉVOLUTION
-                  </span>
-                  <span className="text-slate-200 font-bold block truncate">
-                    {activeBody.earthComparison.orbitalPeriodHuman}
-                  </span>
-                  <span className="text-slate-500 text-[10px]">
-                    {activeBody.orbitalPeriodDays > 0 ? `${activeBody.orbitalPeriodDays} j` : 'Centre'}
-                  </span>
-                </div>
-
-                {/* 4. Gravité de surface */}
-                <div className="bg-slate-950/40 p-2 rounded-lg border border-slate-800/50">
-                  <span className="text-slate-500 block text-[10px] flex items-center gap-1">
-                    <Scale size={11} className="text-slate-400" /> GRAVITÉ SURFACE
-                  </span>
-                  <span className="text-slate-200 font-bold block">
-                    {activeBody.earthComparison.gravityRatio} g
-                  </span>
-                  <span className="text-emerald-400 text-[10px]">
-                    {activeBody.earthComparison.gravityRatio === 1.0
-                      ? 'Référence terrestre'
-                      : `${Math.round(activeBody.earthComparison.gravityRatio * 100)}% de la Terre`}
-                  </span>
-                </div>
-
-                {/* 5. Température Moyenne */}
-                <div className="col-span-2 sm:col-span-4 lg:col-span-1 bg-slate-950/40 p-2 rounded-lg border border-slate-800/50">
-                  <span className="text-slate-500 block text-[10px] flex items-center gap-1">
-                    <Thermometer size={11} className="text-slate-400" /> TEMP. MOYENNE
-                  </span>
-                  <span className="text-slate-200 font-bold block">
-                    {activeBody.meanTemperatureC > 0
-                      ? `+${activeBody.meanTemperatureC}`
-                      : activeBody.meanTemperatureC}{' '}
-                    °C
-                  </span>
-                  <span className="text-slate-500 text-[10px] truncate block">
-                    {activeBody.atmosphericComposition.slice(0, 2).join(', ')}
-                  </span>
-                </div>
-              </div>
-            </div>
-          )}
-        </div>
+        </BottomSheet>
       )}
 
       {/* 2. CAROUSEL TACTILE HORIZONTAL AVEC DÉMARCATION PÉDAGOGIQUE */}
       <div className="relative flex items-center">
         <div
           ref={scrollContainerRef}
-          className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-1.5 px-2 bg-slate-950/85 backdrop-blur-xl rounded-2xl border border-slate-800/90 shadow-xl w-full scroll-smooth"
+          className="flex items-center gap-1.5 overflow-x-auto no-scrollbar touch-pan-x py-1.5 px-2 bg-slate-950/85 backdrop-blur-xl rounded-2xl border border-slate-800/90 shadow-xl w-full scroll-smooth"
         >
           {/* Bouton Vue Globale (reset de la caméra) */}
           <button

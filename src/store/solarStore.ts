@@ -6,11 +6,16 @@ import { findMissionById } from '../data/missions';
 
 export type MissionFilter = MissionStatus | 'all';
 export type HelpModalTab = 'controls' | 'glossary';
+export type SheetSnap = 'pill' | 'half' | 'full';
 
 interface SolarStore {
   // Sélection & focalisation (planète / lune)
   selectedPlanetId: string | null;
   setSelectedPlanetId: (id: string | null) => void;
+
+  // Niveau d'ouverture du tiroir tactile (BottomSheet 3 crans)
+  sheetSnap: SheetSnap;
+  setSheetSnap: (snap: SheetSnap) => void;
 
   // Module Missions Spatiales (Passées / En cours / À venir)
   showMissions: boolean;
@@ -53,7 +58,12 @@ export const useSolarStore = create<SolarStore>((set) => ({
       selectedPlanetId: id,
       // Désélectionner la mission active si l'utilisateur cible une planète/lune
       selectedMissionId: id !== null ? null : state.selectedMissionId,
+      // Réinitialiser le tiroir si fermeture ; sinon éviter de rester bloqué en plein écran
+      sheetSnap: id === null ? 'pill' : state.sheetSnap === 'full' ? 'half' : state.sheetSnap,
     })),
+
+  sheetSnap: 'pill',
+  setSheetSnap: (snap) => set({ sheetSnap: snap }),
 
   showMissions: false,
   toggleShowMissions: () =>
@@ -85,6 +95,7 @@ export const useSolarStore = create<SolarStore>((set) => ({
       selectedMissionId: id,
       selectedPlanetId: id !== null ? null : state.selectedPlanetId,
       showMissions: id !== null ? true : state.showMissions,
+      sheetSnap: id === null ? 'pill' : state.sheetSnap === 'full' ? 'half' : state.sheetSnap,
     })),
 
   scaleMode: 'logarithmic',
