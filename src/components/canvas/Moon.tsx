@@ -11,6 +11,7 @@ import {
 } from '../../utils/scale';
 import { useSolarStore } from '../../store/solarStore';
 import { registerCelestialBody, unregisterCelestialBody } from '../../utils/celestialRegistry';
+import { setPointerCursor, resetPointerCursor } from '../../utils/cursor';
 
 interface MoonProps {
   moon: MoonData;
@@ -66,6 +67,7 @@ export function Moon({
     }
     return () => {
       unregisterCelestialBody(moon.id);
+      resetPointerCursor();
     };
   }, [moon.id, orbitRadius]);
 
@@ -100,6 +102,11 @@ export function Moon({
       <group ref={moonGroupRef}>
         {/* Hitbox tactile élargie invisible (low-poly 10×10) */}
         <mesh
+          onPointerOver={(e) => {
+            e.stopPropagation();
+            setPointerCursor();
+          }}
+          onPointerOut={resetPointerCursor}
           onClick={(e) => {
             e.stopPropagation();
             setSelectedPlanetId(moon.id);
@@ -146,6 +153,11 @@ export function Moon({
             anchorY="bottom"
             outlineWidth={0.04}
             outlineColor="#090d16"
+            onPointerOver={(e) => {
+              e.stopPropagation();
+              setPointerCursor();
+            }}
+            onPointerOut={resetPointerCursor}
             onClick={(e) => {
               e.stopPropagation();
               setSelectedPlanetId(moon.id);

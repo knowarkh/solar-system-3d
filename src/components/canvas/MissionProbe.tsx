@@ -18,6 +18,7 @@ import {
   unregisterCelestialBody,
 } from '../../utils/celestialRegistry';
 import { SpacecraftModel } from './SpacecraftModel';
+import { setPointerCursor, resetPointerCursor } from '../../utils/cursor';
 
 // Vecteurs réutilisés dans useFrame (zéro allocation / zéro Garbage Collection)
 const _anchorPos = new THREE.Vector3();
@@ -167,6 +168,7 @@ export function MissionProbe({ mission }: MissionProbeProps) {
     }
     return () => {
       unregisterCelestialBody(registryId);
+      resetPointerCursor();
     };
   }, [
     registryId,
@@ -327,6 +329,11 @@ export function MissionProbe({ mission }: MissionProbeProps) {
             ? [heliocentricProbePos.x, heliocentricProbePos.y, heliocentricProbePos.z]
             : [0, 0, 0]
         }
+        onPointerOver={(e) => {
+          e.stopPropagation();
+          setPointerCursor();
+        }}
+        onPointerOut={resetPointerCursor}
         onClick={(e) => {
           e.stopPropagation();
           setSelectedMissionId(mission.id);

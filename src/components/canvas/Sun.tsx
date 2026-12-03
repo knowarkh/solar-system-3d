@@ -6,6 +6,7 @@ import { SUN_DATA } from '../../data/planets';
 import { getVisualRadius, calculateRotationSpeed } from '../../utils/scale';
 import { useSolarStore } from '../../store/solarStore';
 import { registerCelestialBody, unregisterCelestialBody } from '../../utils/celestialRegistry';
+import { setPointerCursor, resetPointerCursor } from '../../utils/cursor';
 
 export function Sun() {
   const sunGroupRef = useRef<THREE.Group>(null!);
@@ -55,6 +56,11 @@ export function Sun() {
       {/* Sphère principale du Soleil */}
       <mesh
         ref={meshRef}
+        onPointerOver={(e) => {
+          e.stopPropagation();
+          setPointerCursor();
+        }}
+        onPointerOut={resetPointerCursor}
         onClick={(e) => {
           e.stopPropagation();
           setSelectedPlanetId('sun');
