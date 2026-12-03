@@ -39,6 +39,7 @@ export function Moon({
 
   const isSelected = selectedPlanetId === moon.id;
   const moonRadius = getVisualMoonRadius(moon.radiusKm, parentRadiusKm, parentVisualRadius);
+  const hitboxRadius = Math.max(moonRadius * 2.4, 0.85);
   const orbitRadius = getVisualMoonOrbitDistance(index, parentVisualRadius, parentHasRings);
 
   // Tracé orbital circulaire léger (Line2 via Drei) en mémoire mémoïsée
@@ -97,6 +98,17 @@ export function Moon({
 
       {/* Corps de la lune en révolution */}
       <group ref={moonGroupRef}>
+        {/* Hitbox tactile élargie invisible (low-poly 10×10) */}
+        <mesh
+          onClick={(e) => {
+            e.stopPropagation();
+            setSelectedPlanetId(moon.id);
+          }}
+        >
+          <sphereGeometry args={[hitboxRadius, 10, 10]} />
+          <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+        </mesh>
+
         <mesh
           onClick={(e) => {
             e.stopPropagation();
@@ -125,7 +137,7 @@ export function Moon({
           </mesh>
         )}
 
-        {/* Étiquette orientée caméra */}
+        {/* Étiquette cliquable orientée caméra */}
         <Billboard position={[0, moonRadius + Math.max(0.35, moonRadius * 0.6), 0]}>
           <Text
             fontSize={Math.max(0.35, parentVisualRadius * 0.14)}
@@ -134,6 +146,10 @@ export function Moon({
             anchorY="bottom"
             outlineWidth={0.04}
             outlineColor="#090d16"
+            onClick={(e) => {
+              e.stopPropagation();
+              setSelectedPlanetId(moon.id);
+            }}
           >
             {moon.name}
           </Text>
