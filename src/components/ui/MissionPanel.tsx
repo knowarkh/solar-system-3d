@@ -4,6 +4,7 @@ import { useSolarStore, type MissionFilter } from '../../store/solarStore';
 import { MISSIONS_DATA, findMissionById } from '../../data/missions';
 import type { MissionStatus, MissionType } from '../../types/mission';
 import { BottomSheet } from './BottomSheet';
+import { HorizontalScrollStrip } from './HorizontalScrollStrip';
 import {
   Rocket,
   X,
@@ -193,7 +194,14 @@ export function MissionPanel() {
                 <span className="text-[10px] font-mono uppercase tracking-wider text-slate-400 flex items-center gap-1">
                   <Route size={11} className="text-sky-400" /> Étapes clés de la trajectoire
                 </span>
-                <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar touch-pan-x pb-0.5">
+                <HorizontalScrollStrip
+                  compact
+                  scrollStep={180}
+                  fadeFromClass="from-slate-950 via-slate-950/85"
+                  className="gap-1.5 pb-0.5"
+                  leftAriaLabel="Défiler les étapes vers la gauche"
+                  rightAriaLabel="Défiler les étapes vers la droite"
+                >
                   {activeMission.waypoints.map((wp, idx) => (
                     <div
                       key={`${activeMission.id}-step-${idx}`}
@@ -208,7 +216,7 @@ export function MissionPanel() {
                       </span>
                     </div>
                   ))}
-                </div>
+                </HorizontalScrollStrip>
               </div>
             )}
           </div>
@@ -258,8 +266,14 @@ export function MissionPanel() {
           </button>
         </div>
 
-        {/* Ligne 2 : Carousel des sondes filtrées */}
-        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar touch-pan-x">
+        {/* Ligne 2 : Carousel des sondes filtrées avec indicateurs de scroll */}
+        <HorizontalScrollStrip
+          compact
+          scrollStep={200}
+          className="gap-1.5"
+          leftAriaLabel="Défiler les missions vers la gauche"
+          rightAriaLabel="Défiler les missions vers la droite"
+        >
           {filteredMissions.map((mission) => {
             const isSelected = selectedMissionId === mission.id;
             return (
@@ -289,7 +303,7 @@ export function MissionPanel() {
               </button>
             );
           })}
-        </div>
+        </HorizontalScrollStrip>
       </div>
       )}
     </div>

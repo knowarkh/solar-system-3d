@@ -36,12 +36,12 @@ export function TimeControls() {
       ref={containerRef}
       className="relative flex items-center gap-1.5 sm:gap-2 bg-slate-900/90 backdrop-blur-xl p-1.5 rounded-2xl border border-slate-700/60 shadow-xl pointer-events-auto select-none"
     >
-      {/* Bouton Pause / Play */}
+      {/* Bouton Pause / Play (largeur fixe — zéro décalage du dock en pause) */}
       <button
         onClick={togglePause}
         className={`w-8 h-8 sm:w-9 sm:h-9 rounded-xl flex items-center justify-center transition-all cursor-pointer ${
           isPaused
-            ? 'bg-amber-500/25 text-amber-300 border border-amber-500/50 hover:bg-amber-500/35 shadow-sm shadow-amber-500/20'
+            ? 'bg-amber-500/25 text-amber-300 border border-amber-400/70 hover:bg-amber-500/35 shadow-sm shadow-amber-500/30 ring-2 ring-amber-400/30 animate-pulse'
             : 'bg-sky-500/20 text-sky-400 border border-sky-500/40 hover:bg-sky-500/30'
         }`}
         title={isPaused ? 'Reprendre la révolution orbitale (Espace)' : 'Figer le temps (Espace)'}
@@ -49,13 +49,6 @@ export function TimeControls() {
       >
         {isPaused ? <Play size={15} className="translate-x-0.5" /> : <Pause size={15} />}
       </button>
-
-      {/* État PAUSE ou Vitesse en texte compact */}
-      {isPaused && (
-        <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-amber-400/90 px-1 animate-pulse">
-          Pause
-        </span>
-      )}
 
       {/* Sélecteur de vitesse compact avec popover flottant au-dessus (économise la largeur du dock) */}
       <div className="relative">

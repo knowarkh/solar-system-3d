@@ -1,10 +1,11 @@
 // src/components/ui/PlanetQuickBar.tsx
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { useSolarStore } from '../../store/solarStore';
 import { PLANETS_DATA, SUN_DATA, findMoonWithParent } from '../../data/planets';
 import { formatLightTime } from '../../utils/formatters';
 import type { BodyCategory } from '../../types/solar';
 import { BottomSheet } from './BottomSheet';
+import { HorizontalScrollStrip } from './HorizontalScrollStrip';
 import {
   ChevronLeft,
   ChevronRight,
@@ -40,30 +41,7 @@ export function PlanetQuickBar() {
   const setShowHelpModal = useSolarStore((state) => state.setShowHelpModal);
   const openGlossary = useSolarStore((state) => state.openGlossary);
 
-  const scrollContainerRef = useRef<HTMLDivElement>(null);
   const buttonRefs = useRef<Map<string, HTMLButtonElement>>(new Map());
-  const [canScrollLeft, setCanScrollLeft] = useState(false);
-  const [canScrollRight, setCanScrollRight] = useState(false);
-
-  const updateScrollIndicators = useCallback(() => {
-    const el = scrollContainerRef.current;
-    if (!el) return;
-    setCanScrollLeft(el.scrollLeft > 4);
-    setCanScrollRight(el.scrollLeft + el.clientWidth < el.scrollWidth - 4);
-  }, []);
-
-  useEffect(() => {
-    const el = scrollContainerRef.current;
-    if (!el) return;
-    updateScrollIndicators();
-    const ro = new ResizeObserver(updateScrollIndicators);
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, [dockTab, updateScrollIndicators]);
-
-  const scrollCarouselBy = (offset: number) => {
-    scrollContainerRef.current?.scrollBy({ left: offset, behavior: 'smooth' });
-  };
 
   const activeIndex = ALL_BODIES.findIndex((b) => b.id === selectedPlanetId);
   const activeBody = activeIndex !== -1 ? ALL_BODIES[activeIndex] : null;
@@ -239,7 +217,14 @@ export function PlanetQuickBar() {
           }
           subHeader={
             activeMoonParent.moons && activeMoonParent.moons.length > 1 ? (
-              <div className="flex items-center gap-1.5 overflow-x-auto lg:overflow-visible lg:flex-wrap no-scrollbar touch-pan-x pt-0.5">
+              <HorizontalScrollStrip
+                compact
+                scrollStep={140}
+                fadeFromClass="from-slate-900 via-slate-900/85"
+                className="gap-1.5 lg:overflow-visible lg:flex-wrap pt-0.5"
+                leftAriaLabel="Défiler les lunes vers la gauche"
+                rightAriaLabel="Défiler les lunes vers la droite"
+              >
                 <span className="text-[10px] font-mono uppercase tracking-wider text-slate-500 flex items-center gap-1 shrink-0">
                   <MoonIcon size={11} /> Lunes :
                 </span>
@@ -257,7 +242,7 @@ export function PlanetQuickBar() {
                     <span>{m.name}</span>
                   </button>
                 ))}
-              </div>
+              </HorizontalScrollStrip>
             ) : undefined
           }
         >
@@ -411,7 +396,14 @@ export function PlanetQuickBar() {
           }
           subHeader={
             activeBody.moons && activeBody.moons.length > 0 ? (
-              <div className="flex items-center gap-1.5 overflow-x-auto lg:overflow-visible lg:flex-wrap no-scrollbar touch-pan-x pt-0.5">
+              <HorizontalScrollStrip
+                compact
+                scrollStep={140}
+                fadeFromClass="from-slate-900 via-slate-900/85"
+                className="gap-1.5 lg:overflow-visible lg:flex-wrap pt-0.5"
+                leftAriaLabel="Défiler les satellites vers la gauche"
+                rightAriaLabel="Défiler les satellites vers la droite"
+              >
                 <span className="text-[10px] font-mono uppercase tracking-wider text-slate-400 flex items-center gap-1 shrink-0">
                   <MoonIcon size={11} className="text-sky-400" /> Satellites :
                 </span>
@@ -426,7 +418,7 @@ export function PlanetQuickBar() {
                     <span>{moon.name}</span>
                   </button>
                 ))}
-              </div>
+              </HorizontalScrollStrip>
             ) : undefined
           }
         >
@@ -532,25 +524,11 @@ export function PlanetQuickBar() {
 
       {/* 2. CAROUSEL TACTILE HORIZONTAL AVEC DÉMARCATION PÉDAGOGIQUE & INDICATEURS DE SCROLL */}
       {dockTab === 'planets' && (
-        <div className="relative flex items-center">
-          {/* Dégradé + bouton de défilement gauche */}
-          {canScrollLeft && (
-            <div className="absolute left-0 top-0 bottom-0 z-10 flex items-center pl-1 pr-4 rounded-l-2xl bg-gradient-to-r from-slate-950 via-slate-950/85 to-transparent pointer-events-none">
-              <button
-                onClick={() => scrollCarouselBy(-220)}
-                aria-label="Défiler les planètes vers la gauche"
-                className="w-7 h-7 rounded-full flex items-center justify-center bg-slate-900/95 hover:bg-slate-800 text-sky-300 hover:text-white border border-slate-700/70 shadow-md cursor-pointer pointer-events-auto"
-              >
-                <ChevronLeft size={15} />
-              </button>
-            </div>
-          )}
-
-          <div
-            ref={scrollContainerRef}
-            onScroll={updateScrollIndicators}
-            className="flex items-center gap-1.5 overflow-x-auto no-scrollbar touch-pan-x py-1.5 px-2 bg-slate-950/85 backdrop-blur-xl rounded-2xl border border-slate-800/90 shadow-xl w-full scroll-smooth"
-          >
+        <HorizontalScrollStrip
+          className="gap-1.5 py-1.5 px-2 bg-slate-950/85 backdrop-blur-xl rounded-2xl border border-slate-800/90 shadow-xl"
+          leftAriaLabel="Défiler les planètes vers la gauche"
+          rightAriaLabel="Défiler les planètes vers la droite"
+        >
           {/* Bouton Vue Globale (reset de la caméra) */}
           <button
             ref={(el) => {
@@ -631,21 +609,7 @@ export function PlanetQuickBar() {
               </div>
             );
           })}
-          </div>
-
-          {/* Dégradé + bouton de défilement droit */}
-          {canScrollRight && (
-            <div className="absolute right-0 top-0 bottom-0 z-10 flex items-center pr-1 pl-4 rounded-r-2xl bg-gradient-to-l from-slate-950 via-slate-950/85 to-transparent pointer-events-none">
-              <button
-                onClick={() => scrollCarouselBy(220)}
-                aria-label="Défiler les planètes vers la droite"
-                className="w-7 h-7 rounded-full flex items-center justify-center bg-slate-900/95 hover:bg-slate-800 text-sky-300 hover:text-white border border-slate-700/70 shadow-md cursor-pointer pointer-events-auto"
-              >
-                <ChevronRight size={15} />
-              </button>
-            </div>
-          )}
-        </div>
+        </HorizontalScrollStrip>
       )}
     </div>
   );
