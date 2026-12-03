@@ -7,11 +7,16 @@ import { findMissionById } from '../data/missions';
 export type MissionFilter = MissionStatus | 'all';
 export type HelpModalTab = 'controls' | 'glossary';
 export type SheetSnap = 'pill' | 'half' | 'full';
+export type DockTab = 'planets' | 'missions';
 
 interface SolarStore {
   // Sélection & focalisation (planète / lune)
   selectedPlanetId: string | null;
   setSelectedPlanetId: (id: string | null) => void;
+
+  // Onglet actif du dock inférieur (Planètes | Missions) — indépendant de la visibilité 3D
+  dockTab: DockTab;
+  setDockTab: (tab: DockTab) => void;
 
   // Niveau d'ouverture du tiroir tactile (BottomSheet 3 crans)
   sheetSnap: SheetSnap;
@@ -42,6 +47,11 @@ interface SolarStore {
   showOrbits: boolean;
   toggleShowOrbits: () => void;
 
+  // Mode Immersion / Zen (masque le HUD pour contempler la 3D plein écran)
+  isHudHidden: boolean;
+  toggleHudHidden: () => void;
+  setHudHidden: (hidden: boolean) => void;
+
   // Modal d'aide, commandes & glossaire
   showHelpModal: boolean;
   helpModalTab: HelpModalTab;
@@ -58,8 +68,17 @@ export const useSolarStore = create<SolarStore>((set) => ({
       selectedPlanetId: id,
       // Désélectionner la mission active si l'utilisateur cible une planète/lune
       selectedMissionId: id !== null ? null : state.selectedMissionId,
+      dockTab: id !== null ? 'planets' : state.dockTab,
       // Réinitialiser le tiroir si fermeture ; sinon éviter de rester bloqué en plein écran
       sheetSnap: id === null ? 'pill' : state.sheetSnap === 'full' ? 'half' : state.sheetSnap,
+    })),
+
+  dockTab: 'planets',
+  setDockTab: (tab) =>
+    set((state) => ({
+      dockTab: tab,
+      // Basculer sur l'onglet Missions active automatiquement le calque 3D Missions
+      showMissions: tab === 'missions' ? true : state.showMissions,
     })),
 
   sheetSnap: 'pill',
@@ -67,14 +86,19 @@ export const useSolarStore = create<SolarStore>((set) => ({
 
   showMissions: false,
   toggleShowMissions: () =>
-    set((state) => ({
-      showMissions: !state.showMissions,
-      selectedMissionId: state.showMissions ? null : state.selectedMissionId,
-    })),
+    set((state) => {
+      const nextShow = !state.showMissions;
+      return {
+        showMissions: nextShow,
+        selectedMissionId: nextShow ? state.selectedMissionId : null,
+        dockTab: nextShow ? 'missions' : 'planets',
+      };
+    }),
   setShowMissions: (show) =>
     set((state) => ({
       showMissions: show,
       selectedMissionId: show ? state.selectedMissionId : null,
+      dockTab: show ? state.dockTab : 'planets',
     })),
   missionFilter: 'all',
   setMissionFilter: (filter) =>
@@ -95,6 +119,7 @@ export const useSolarStore = create<SolarStore>((set) => ({
       selectedMissionId: id,
       selectedPlanetId: id !== null ? null : state.selectedPlanetId,
       showMissions: id !== null ? true : state.showMissions,
+      dockTab: id !== null ? 'missions' : state.dockTab,
       sheetSnap: id === null ? 'pill' : state.sheetSnap === 'full' ? 'half' : state.sheetSnap,
     })),
 
@@ -113,6 +138,10 @@ export const useSolarStore = create<SolarStore>((set) => ({
 
   showOrbits: true,
   toggleShowOrbits: () => set((state) => ({ showOrbits: !state.showOrbits })),
+
+  isHudHidden: false,
+  toggleHudHidden: () => set((state) => ({ isHudHidden: !state.isHudHidden })),
+  setHudHidden: (hidden) => set({ isHudHidden: hidden }),
 
   showHelpModal: false,
   helpModalTab: 'controls',
