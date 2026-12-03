@@ -95,7 +95,7 @@ export function BottomSheet({
 
   return (
     <div
-      className={`bg-slate-900/92 backdrop-blur-2xl border rounded-2xl shadow-2xl flex flex-col text-white overflow-hidden pointer-events-auto select-none ${
+      className={`bg-slate-900/92 backdrop-blur-2xl border rounded-2xl shadow-2xl flex flex-col text-white overflow-hidden pointer-events-auto select-none lg:fixed lg:right-4 lg:top-20 lg:w-[360px] lg:max-h-[calc(100dvh-12rem)] lg:z-20 ${
         isDragging ? '' : 'transition-[max-height,transform] duration-300 ease-out'
       } ${heightClass}`}
       style={{
@@ -104,13 +104,13 @@ export function BottomSheet({
         transform: dragOffsetY !== 0 ? `translateY(${dragOffsetY}px)` : undefined,
       }}
     >
-      {/* Poignée tactile de glissement vertical (3 crans : pilule / 40% / 85%) */}
+      {/* Poignée tactile de glissement vertical (mobile/tablette uniquement) */}
       <div
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={finishDrag}
         onPointerCancel={finishDrag}
-        className="w-full flex flex-col items-center pt-2 pb-1.5 cursor-grab active:cursor-grabbing touch-none shrink-0"
+        className="w-full flex lg:hidden flex-col items-center pt-2 pb-1.5 cursor-grab active:cursor-grabbing touch-none shrink-0"
         title="Glissez vers le haut ou le bas (Pilule / Fiche 40% / Détails 85%)"
         role="slider"
         aria-label="Hauteur de la fiche"
@@ -125,18 +125,20 @@ export function BottomSheet({
         <span className="w-10 h-1 rounded-full bg-slate-500/70" />
       </div>
 
-      {/* En-tête toujours visible (mode pilule, mi-hauteur et complet) */}
-      <div className="px-3 pb-2.5 sm:px-4 sm:pb-3 flex flex-col gap-2 shrink-0">
+      {/* En-tête toujours visible (mode pilule, mi-hauteur, complet et Side Inspector desktop) */}
+      <div className="px-3 pb-2.5 pt-0 lg:pt-3.5 sm:px-4 sm:pb-3 flex flex-col gap-2 shrink-0">
         {header}
         {subHeader}
       </div>
 
-      {/* Corps scrollable visible à mi-hauteur (40%) et en vue détaillée (85%) */}
-      {sheetSnap !== 'pill' && (
-        <div className="px-3 pb-3 sm:px-4 sm:pb-4 pt-2 border-t border-slate-800/80 overflow-y-auto space-scrollbar touch-pan-y flex-1">
-          {children}
-        </div>
-      )}
+      {/* Corps scrollable : conditionnel sur mobile (crans 40% / 85%), toujours déployé en Side Inspector sur desktop */}
+      <div
+        className={`px-3 pb-3 sm:px-4 sm:pb-4 pt-2 border-t border-slate-800/80 overflow-y-auto space-scrollbar touch-pan-y flex-1 ${
+          sheetSnap === 'pill' ? 'hidden lg:block' : 'block'
+        }`}
+      >
+        {children}
+      </div>
     </div>
   );
 }
