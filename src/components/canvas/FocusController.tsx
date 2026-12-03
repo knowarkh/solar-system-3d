@@ -1,5 +1,5 @@
 // src/components/canvas/FocusController.tsx
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { useFrame } from '@react-three/fiber';
 import { CameraControls } from '@react-three/drei';
@@ -21,6 +21,18 @@ export function FocusController() {
   const selectedMissionId = useSolarStore((state) => state.selectedMissionId);
   const scaleMode = useSolarStore((state) => state.scaleMode);
   const sheetSnap = useSolarStore((state) => state.sheetSnap);
+  const isHudHidden = useSolarStore((state) => state.isHudHidden);
+
+  const [isDesktop, setIsDesktop] = useState<boolean>(() =>
+    typeof window !== 'undefined' ? window.matchMedia('(min-width: 1024px)').matches : false
+  );
+
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 1024px)');
+    const handleChange = (e: MediaQueryListEvent) => setIsDesktop(e.matches);
+    mq.addEventListener('change', handleChange);
+    return () => mq.removeEventListener('change', handleChange);
+  }, []);
 
   // Initialisation de la caméra à la première frame
   useEffect(() => {
@@ -93,23 +105,33 @@ export function FocusController() {
     }
   }, [selectedPlanetId, selectedMissionId, scaleMode]);
 
-  // Décalage vertical de cadrage (setFocalOffset) synchronisé avec le BottomSheet :
-  // Déplace la planète dans la moitié supérieure visible sans jamais décentrer le pivot d'orbite
+  // Décalage de cadrage adaptatif (setFocalOffset) sans jamais décentrer le pivot d'orbite :
+  // - Desktop (lg+) : décale l'astre vers la gauche (+x) pour libérer le Side Inspector droit
+  // - Mobile (< lg) : remonte l'astre (+y) dans la moitié supérieure au-dessus du BottomSheet
   useEffect(() => {
     if (!controlsRef.current) return;
     const hasSelection = Boolean(selectedPlanetId || selectedMissionId);
 
-    if (!hasSelection || sheetSnap === 'pill') {
+    if (!hasSelection || isHudHidden) {
       controlsRef.current.setFocalOffset(0, 0, 0, true);
       return;
     }
 
-    // Utiliser la distance cible (ou courante) pour un décalage proportionnel au FOV 45°
-    // En camera-controls, +y sur focalOffset abaisse la caméra -> l'astre monte à l'écran
     const refDistance = targetDistanceRef.current;
+
+    if (isDesktop) {
+      controlsRef.current.setFocalOffset(refDistance * 0.16, 0, 0, true);
+      return;
+    }
+
+    if (sheetSnap === 'pill') {
+      controlsRef.current.setFocalOffset(0, 0, 0, true);
+      return;
+    }
+
     const ratio = sheetSnap === 'half' ? 0.16 : 0.24;
     controlsRef.current.setFocalOffset(0, refDistance * ratio, 0, true);
-  }, [selectedPlanetId, selectedMissionId, scaleMode, sheetSnap]);
+  }, [selectedPlanetId, selectedMissionId, scaleMode, sheetSnap, isDesktop, isHudHidden]);
 
   // Priority -2 : Exécuté IMPÉRATIVEMENT :
   // 1. APRÈS Planet.useFrame (-3) et MissionProbe.useFrame (-2.5) -> positions à jour
