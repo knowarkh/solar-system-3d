@@ -38,11 +38,13 @@
 - **Vue Ergonomique (Logarithmique — Recommandée mobile) :** Normalisation logarithmique des rayons et distances pour rendre les planètes rocheuses intérieures (Mercure, Vénus, Terre, Mars) immédiatement visibles et sélectionnables au toucher.
 - **Vue Proportions Réelles :** Rayons et distances à l'échelle astronomique authentique, démontrant visuellement l'immensité vertigineuse du vide spatial.
 
-### 📱 Ergonomie Mobile-First & Résolution des Conflits Tactiles
-- **Neutralisation du Scroll Natif :** Règle CSS `touch-action: none` sur le conteneur WebGL pour intercepter les gestes de rotation et pinch-to-zoom sans conflit avec le défilement du navigateur.
-- **Superposition Non-Bloquante :** Masque `pointer-events: none` sur le conteneur racine de l'UI et `pointer-events: auto` sur les contrôles interactifs.
-- **Fiches d'Identité Bottom-Sheet :** Tiroir rétractable tactile bas d'écran avec informations clés (diamètre, masse, période, atmosphère, anecdotes) sans masquer la planète.
-- **Satellites Naturels à l'Échelle :** Zoom automatique sur les lunes majeures (Titan, Ganymède, Europe, Lune).
+### 📱 Ergonomie Mobile-First, Desktop Épuré & PWA Offline
+- **Viewport & Gestes Verrouillés :** Conteneur `100dvh` (`h-dvh`), règle CSS `touch-action: none` sur le Canvas WebGL (bloque le *pull-to-refresh* et le scroll natif) et `pointer-events: none` sur l'overlay UI.
+- **Fiches Adaptatives & Décalage Caméra (`setFocalOffset`) :** Tiroir tactile rétractable à **3 crans** (pilule / 40 % / 82 %) sur mobile, et **Side Inspector flottant à droite** sur desktop (`lg:`), avec décalage caméra automatique (vertical sur mobile, horizontal sur desktop) sans jamais décentrer le pivot d'orbite.
+- **Précision du Tap & Labels Dynamiques :** Hitboxes sphériques élargies (raycastables) + étiquettes WebGL `<Billboard><Text>` cliquables ; les satellites naturels (11 lunes majeures) et les sondes locales (`JWST`, `Perseverance`, `Artemis III`) ne se révèlent qu'au focus.
+- **Dock Unifié & Mode Immersion (`H`) :** Commutateur `Planètes | Missions` dans le dock inférieur (gardant planètes et missions visibles simultanément en 3D), contrôle de vitesse compact, indicateurs de défilement latéraux et **Mode Immersion** (`H`) pour masquer totalement l'interface.
+- **PWA Standalone & Hors Ligne (`vite-plugin-pwa`) :** Manifeste installable, App Shell précaché et stratégie `CacheFirst` prête pour les textures WebP/KTX2 et modèles GLB.
+- **Pédagogie & Repères Relatifs :** Comparaisons « vs Terre », distances en **UA** et **temps-lumière**, et **glossaire astronomique** intégré.
 
 ### ☁️ Architecture Cloud & CDN d'Assets (Supabase)
 - **Bucket Public `solar-assets` :** Distribution des textures planétaires optimisées en WebP (1K/2K) et des modèles 3D légers compressés en GLB (Draco/Meshopt).
@@ -58,8 +60,9 @@
 | **Moteur 3D WebGL** | **Three.js + R3F + Drei** | Rendu déclaratif synchronisé avec le DOM, utilitaires graphiques haut niveau |
 | **Gestion d'État** | **Zustand** | Store ultra-léger sans boilerplate pour synchroniser l'UI 2D et la scène 3D |
 | **Contrôles Caméra** | **Drei CameraControls** | Interpolations cinématiques fluides pour les transitions entre astres |
-| **Design System & UI** | **Tailwind CSS v4 + Lucide** | Composants tactiles mobile-first, icônes vectorielles légères |
-| **Stockage & Données** | **Supabase (Storage & DB)** | Bucket S3 public pour textures/modèles GLB et PostgreSQL pour les missions |
+| **Design System & UI** | **Tailwind CSS v4 + Lucide** | Composants tactiles mobile-first, Side Inspector desktop, icônes vectorielles légères |
+| **PWA & Cache Offline** | **vite-plugin-pwa (Workbox)** | Mode standalone mobile, App Shell précaché et stratégie `CacheFirst` pour assets 3D |
+| **Stockage & Données** | **Supabase (Storage & DB)** *(Sprint 4)* | Bucket S3 public pour textures WebP/KTX2/GLB et PostgreSQL pour les missions |
 | **Plateforme Web** | **Vercel (Edge CDN)** | Déploiement continu Git, distribution CDN mondiale, bundle < 350 Ko (gzip) |
 
 ---
@@ -129,17 +132,19 @@ Le projet intègre un espace documentaire technique exhaustif dans le dossier [`
 | **08** | [Trajectoires Vectorielles, Splines Catmull-Rom & Line2](./docs/tech/08-trajectoires-vectorielles-splines-catmullrom-line2.md) | Rendu Vectoriel & Orbites | ✅ Terminé |
 | **09** | [Module de Suivi des Missions Spatiales (Passé, Présent, Futur)](./docs/tech/09-module-missions-spatiales-historiques-presentes-futures.md) | Exploration Spatiale & 3D | ✅ Terminé |
 | **10** | [Fiches d'Identité Bottom-Sheet & Satellites Naturels](./docs/tech/10-fiches-identite-bottom-sheet-et-satellites.md) | UI Mobile-First & Lunes | ✅ Terminé |
-| **11** | [Supabase Storage (CDN Assets) & Table PostgreSQL Missions](./docs/tech/11-supabase-storage-cdn-et-postgresql-missions.md) | Backend & CDN d'Assets | ✅ Terminé |
+| **11** | [Supabase Storage (CDN Assets) & Table PostgreSQL Missions](./docs/tech/11-supabase-storage-cdn-et-postgresql-missions.md) | Backend & CDN d'Assets | ⏳ Sprint 4 |
 | **12** | [Déploiement Vercel Edge, Budget de Performance & Chunks Rollup](./docs/tech/12-deploiement-vercel-edge-et-budget-performance.md) | Déploiement & Web Vitals | ✅ Terminé |
+| **13** | [Passe UI/UX Mobile & Desktop, Bottom-Sheet / Side Inspector, Hitboxes & PWA](./docs/tech/13-passe-ui-ux-mobile-pwa-hitboxes-bottom-sheet.md) | Ergonomie Mobile/Desktop & PWA | ✅ Terminé |
 
 ---
 
 ## 🗺️ Roadmap de Développement (Sprints)
 
-- **Sprint 1 :** Scène 3D de base, orbites et boucle de révolution (Store Zustand, révolution synchrone).
-- **Sprint 2 :** Contrôleur caméra cinématique et mode carousel (`FocusController`, `CameraControls.setLookAt()`).
-- **Sprint 3 :** Missions spatiales et courbes de trajectoire (Splines `CatmullRomCurve3` et `Line2`, sélecteur passé/présent/futur).
-- **Sprint 4 :** Intégration Supabase & Fiches tactiles (Bottom-sheet rétractable, textures WebP CDN).
+- ✅ **Sprint 1 :** Scène 3D de base, orbites filaires `Line2`, double échelle et boucle de révolution (`useFrame` + Zustand).
+- ✅ **Sprint 2 :** Contrôleur caméra cinématique (`FocusController`), carousel tactile, 11 satellites naturels majeurs, temps-lumière et glossaire.
+- ✅ **Sprint 3 :** Module de suivi des missions spatiales (splines `CatmullRomCurve3`, modèles 3D procéduraux, filtres passé/présent/futur).
+- ✅ **Passe UI/UX Mobile & Desktop + PWA :** `100dvh`, hitboxes élargies, labels dynamiques, Bottom-Sheet 3 crans / Side Inspector desktop + `setFocalOffset`, Mode Immersion (`H`), dock `Planètes | Missions`, `vite-plugin-pwa` (`CacheFirst`).
+- ⏳ **Sprint 4 :** Intégration Supabase (textures planétaires WebP/KTX2 via CDN Storage `solar-assets` et table PostgreSQL `missions`).
 
 ---
 
