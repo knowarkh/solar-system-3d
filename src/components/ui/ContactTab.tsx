@@ -132,7 +132,7 @@ export function ContactTab() {
 
     if (!isRelayConfigured) {
       setErrorMessage(
-        'Le formulaire privé n’est pas encore configuré sur cet environnement. Utilisez GitHub Issues ci-dessus.'
+        'Le formulaire privé n’est pas encore configuré sur cet environnement. Utilisez GitHub Issues ci-dessous.'
       );
       return;
     }
@@ -181,33 +181,7 @@ export function ContactTab() {
 
   return (
     <div className="flex flex-col gap-3">
-      {/* Canal 1 : GitHub Issues (public) */}
-      <a
-        href={GITHUB_ISSUES_URL}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="flex items-center justify-between gap-3 p-3 rounded-xl bg-slate-950/60 hover:bg-slate-800/80 border border-slate-800 hover:border-sky-500/40 transition-all group"
-      >
-        <div className="flex items-center gap-2.5 min-w-0">
-          <div className="p-2 rounded-lg bg-amber-500/15 text-amber-300 border border-amber-500/30 shrink-0">
-            <Bug size={15} />
-          </div>
-          <div className="min-w-0">
-            <span className="text-xs font-semibold text-white block">
-              Signaler un bug ou proposer une idée
-            </span>
-            <span className="text-[11px] text-slate-400 block truncate">
-              Suivi public sur GitHub Issues (knowarkh/solar-system-3d)
-            </span>
-          </div>
-        </div>
-        <ExternalLink
-          size={14}
-          className="text-slate-500 group-hover:text-sky-300 shrink-0 transition-colors"
-        />
-      </a>
-
-      {/* Canal 2 : Formulaire privé Web3Forms */}
+      {/* Canal 1 : Formulaire privé Web3Forms */}
       <form
         onSubmit={handleSubmit}
         className="bg-slate-950/55 border border-slate-800/90 rounded-xl p-3.5 flex flex-col gap-2.5"
@@ -319,6 +293,32 @@ export function ContactTab() {
           </button>
         </div>
       </form>
+
+      {/* Canal 2 : GitHub Issues (public) */}
+      <a
+        href={GITHUB_ISSUES_URL}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="flex items-center justify-between gap-3 p-3 rounded-xl bg-slate-950/60 hover:bg-slate-800/80 border border-slate-800 hover:border-sky-500/40 transition-all group"
+      >
+        <div className="flex items-center gap-2.5 min-w-0">
+          <div className="p-2 rounded-lg bg-amber-500/15 text-amber-300 border border-amber-500/30 shrink-0">
+            <Bug size={15} />
+          </div>
+          <div className="min-w-0">
+            <span className="text-xs font-semibold text-white block">
+              Signaler un bug ou proposer une idée
+            </span>
+            <span className="text-[11px] text-slate-400 block truncate">
+              Suivi public sur GitHub Issues (knowarkh/solar-system-3d)
+            </span>
+          </div>
+        </div>
+        <ExternalLink
+          size={14}
+          className="text-slate-500 group-hover:text-sky-300 shrink-0 transition-colors"
+        />
+      </a>
     </div>
   );
 }
