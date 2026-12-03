@@ -13,14 +13,14 @@
   "dependencies": {
     "@react-three/drei": "^10.7.9",
     "@react-three/fiber": "^9.8.2",
-    "@tailwindcss/vite": "^4.3.3",
-    "@types/three": "^0.186.0",
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/three": "^0.187.0",
     "@vercel/analytics": "^2.0.1",
-    "lucide-react": "^1.63.0",
+    "lucide-react": "^1.84.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "three": "^0.186.1",
-    "zustand": "^5.0.16"
+    "three": "^0.187.0",
+    "zustand": "^5.1.0"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
