@@ -1,5 +1,5 @@
 // src/components/ui/PlanetQuickBar.tsx
-import { useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useSolarStore } from '../../store/solarStore';
 import { PLANETS_DATA, SUN_DATA, findMoonWithParent } from '../../data/planets';
 import { formatLightTime } from '../../utils/formatters';
@@ -29,13 +29,39 @@ export function PlanetQuickBar() {
   const setSelectedMissionId = useSolarStore((state) => state.setSelectedMissionId);
   const sheetSnap = useSolarStore((state) => state.sheetSnap);
   const setSheetSnap = useSolarStore((state) => state.setSheetSnap);
+  const dockTab = useSolarStore((state) => state.dockTab);
   const togglePause = useSolarStore((state) => state.togglePause);
   const toggleShowOrbits = useSolarStore((state) => state.toggleShowOrbits);
   const toggleShowMissions = useSolarStore((state) => state.toggleShowMissions);
+  const isHudHidden = useSolarStore((state) => state.isHudHidden);
+  const toggleHudHidden = useSolarStore((state) => state.toggleHudHidden);
+  const setHudHidden = useSolarStore((state) => state.setHudHidden);
   const openGlossary = useSolarStore((state) => state.openGlossary);
 
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const buttonRefs = useRef<Map<string, HTMLButtonElement>>(new Map());
+  const [canScrollLeft, setCanScrollLeft] = useState(false);
+  const [canScrollRight, setCanScrollRight] = useState(false);
+
+  const updateScrollIndicators = useCallback(() => {
+    const el = scrollContainerRef.current;
+    if (!el) return;
+    setCanScrollLeft(el.scrollLeft > 4);
+    setCanScrollRight(el.scrollLeft + el.clientWidth < el.scrollWidth - 4);
+  }, []);
+
+  useEffect(() => {
+    const el = scrollContainerRef.current;
+    if (!el) return;
+    updateScrollIndicators();
+    const ro = new ResizeObserver(updateScrollIndicators);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [dockTab, updateScrollIndicators]);
+
+  const scrollCarouselBy = (offset: number) => {
+    scrollContainerRef.current?.scrollBy({ left: offset, behavior: 'smooth' });
+  };
 
   const activeIndex = ALL_BODIES.findIndex((b) => b.id === selectedPlanetId);
   const activeBody = activeIndex !== -1 ? ALL_BODIES[activeIndex] : null;
@@ -104,6 +130,10 @@ export function PlanetQuickBar() {
         }
       } else if (e.key === 'Escape') {
         e.preventDefault();
+        if (isHudHidden) {
+          setHudHidden(false);
+          return;
+        }
         setSelectedPlanetId(null);
         setSelectedMissionId(null);
       } else if (e.code === 'Space') {
@@ -115,6 +145,9 @@ export function PlanetQuickBar() {
       } else if (e.key.toLowerCase() === 'm') {
         e.preventDefault();
         toggleShowMissions();
+      } else if (e.key.toLowerCase() === 'h') {
+        e.preventDefault();
+        toggleHudHidden();
       }
     };
 
@@ -122,8 +155,11 @@ export function PlanetQuickBar() {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [
     activeIndex,
+    isHudHidden,
     setSelectedPlanetId,
     setSelectedMissionId,
+    setHudHidden,
+    toggleHudHidden,
     togglePause,
     toggleShowOrbits,
     toggleShowMissions,
@@ -175,7 +211,7 @@ export function PlanetQuickBar() {
 
                 <button
                   onClick={cycleSheetSnap}
-                  className="flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-medium text-slate-300 hover:text-white bg-slate-800/60 hover:bg-slate-800 border border-slate-700/60 transition-all cursor-pointer"
+                  className="flex lg:hidden items-center gap-1 px-2 py-1 rounded-lg text-xs font-medium text-slate-300 hover:text-white bg-slate-800/60 hover:bg-slate-800 border border-slate-700/60 transition-all cursor-pointer"
                   aria-label={snapButtonLabel}
                 >
                   <span className="hidden sm:inline text-[11px] font-mono">{snapButtonLabel}</span>
@@ -195,7 +231,7 @@ export function PlanetQuickBar() {
           }
           subHeader={
             activeMoonParent.moons && activeMoonParent.moons.length > 1 ? (
-              <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar touch-pan-x pt-0.5">
+              <div className="flex items-center gap-1.5 overflow-x-auto lg:overflow-visible lg:flex-wrap no-scrollbar touch-pan-x pt-0.5">
                 <span className="text-[10px] font-mono uppercase tracking-wider text-slate-500 flex items-center gap-1 shrink-0">
                   <MoonIcon size={11} /> Lunes :
                 </span>
@@ -225,7 +261,7 @@ export function PlanetQuickBar() {
               </p>
             </div>
 
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px] font-mono text-slate-400">
+            <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 gap-2 text-[11px] font-mono text-slate-400">
               <div className="bg-slate-950/40 p-2 rounded-lg border border-slate-800/50">
                 <span className="text-slate-500 block text-[10px] flex items-center gap-1">
                   <Scale size={11} className="text-slate-400" /> RAYON
@@ -312,7 +348,7 @@ export function PlanetQuickBar() {
                   </span>
                 </div>
 
-                <div className="hidden sm:flex items-center gap-1.5 text-[11px] font-mono text-slate-300 pl-1">
+                <div className="hidden sm:flex lg:hidden items-center gap-1.5 text-[11px] font-mono text-slate-300 pl-1">
                   <span className="px-1.5 py-0.5 bg-slate-800/80 rounded-md border border-slate-700/60">
                     {activeBody.earthComparison.radiusRatio > 0
                       ? `${activeBody.earthComparison.radiusRatio}× Terre`
@@ -346,7 +382,7 @@ export function PlanetQuickBar() {
 
                 <button
                   onClick={cycleSheetSnap}
-                  className="flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-medium text-slate-300 hover:text-white bg-slate-800/60 hover:bg-slate-800 border border-slate-700/60 transition-all cursor-pointer"
+                  className="flex lg:hidden items-center gap-1 px-2 py-1 rounded-lg text-xs font-medium text-slate-300 hover:text-white bg-slate-800/60 hover:bg-slate-800 border border-slate-700/60 transition-all cursor-pointer"
                   title="Changer la hauteur de la fiche (Pilule / 40% / 85%)"
                   aria-label={snapButtonLabel}
                 >
@@ -367,7 +403,7 @@ export function PlanetQuickBar() {
           }
           subHeader={
             activeBody.moons && activeBody.moons.length > 0 ? (
-              <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar touch-pan-x pt-0.5">
+              <div className="flex items-center gap-1.5 overflow-x-auto lg:overflow-visible lg:flex-wrap no-scrollbar touch-pan-x pt-0.5">
                 <span className="text-[10px] font-mono uppercase tracking-wider text-slate-400 flex items-center gap-1 shrink-0">
                   <MoonIcon size={11} className="text-sky-400" /> Satellites :
                 </span>
@@ -396,7 +432,7 @@ export function PlanetQuickBar() {
             </div>
 
             {/* Grille télémétrique complète avec repères relatifs à la Terre */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-5 gap-2 text-[11px] font-mono text-slate-400">
+            <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 gap-2 text-[11px] font-mono text-slate-400">
               {/* 1. Rayon */}
               <div className="bg-slate-950/40 p-2 rounded-lg border border-slate-800/50">
                 <span className="text-slate-500 block text-[10px] flex items-center gap-1">
@@ -467,7 +503,7 @@ export function PlanetQuickBar() {
               </div>
 
               {/* 5. Température Moyenne */}
-              <div className="col-span-2 sm:col-span-4 lg:col-span-1 bg-slate-950/40 p-2 rounded-lg border border-slate-800/50">
+              <div className="col-span-2 sm:col-span-4 lg:col-span-2 bg-slate-950/40 p-2 rounded-lg border border-slate-800/50">
                 <span className="text-slate-500 block text-[10px] flex items-center gap-1">
                   <Thermometer size={11} className="text-slate-400" /> TEMP. MOYENNE
                 </span>
@@ -486,12 +522,27 @@ export function PlanetQuickBar() {
         </BottomSheet>
       )}
 
-      {/* 2. CAROUSEL TACTILE HORIZONTAL AVEC DÉMARCATION PÉDAGOGIQUE */}
-      <div className="relative flex items-center">
-        <div
-          ref={scrollContainerRef}
-          className="flex items-center gap-1.5 overflow-x-auto no-scrollbar touch-pan-x py-1.5 px-2 bg-slate-950/85 backdrop-blur-xl rounded-2xl border border-slate-800/90 shadow-xl w-full scroll-smooth"
-        >
+      {/* 2. CAROUSEL TACTILE HORIZONTAL AVEC DÉMARCATION PÉDAGOGIQUE & INDICATEURS DE SCROLL */}
+      {dockTab === 'planets' && (
+        <div className="relative flex items-center">
+          {/* Dégradé + bouton de défilement gauche */}
+          {canScrollLeft && (
+            <div className="absolute left-0 top-0 bottom-0 z-10 flex items-center pl-1 pr-4 rounded-l-2xl bg-gradient-to-r from-slate-950 via-slate-950/85 to-transparent pointer-events-none">
+              <button
+                onClick={() => scrollCarouselBy(-220)}
+                aria-label="Défiler les planètes vers la gauche"
+                className="w-7 h-7 rounded-full flex items-center justify-center bg-slate-900/95 hover:bg-slate-800 text-sky-300 hover:text-white border border-slate-700/70 shadow-md cursor-pointer pointer-events-auto"
+              >
+                <ChevronLeft size={15} />
+              </button>
+            </div>
+          )}
+
+          <div
+            ref={scrollContainerRef}
+            onScroll={updateScrollIndicators}
+            className="flex items-center gap-1.5 overflow-x-auto no-scrollbar touch-pan-x py-1.5 px-2 bg-slate-950/85 backdrop-blur-xl rounded-2xl border border-slate-800/90 shadow-xl w-full scroll-smooth"
+          >
           {/* Bouton Vue Globale (reset de la caméra) */}
           <button
             ref={(el) => {
@@ -572,8 +623,22 @@ export function PlanetQuickBar() {
               </div>
             );
           })}
+          </div>
+
+          {/* Dégradé + bouton de défilement droit */}
+          {canScrollRight && (
+            <div className="absolute right-0 top-0 bottom-0 z-10 flex items-center pr-1 pl-4 rounded-r-2xl bg-gradient-to-l from-slate-950 via-slate-950/85 to-transparent pointer-events-none">
+              <button
+                onClick={() => scrollCarouselBy(220)}
+                aria-label="Défiler les planètes vers la droite"
+                className="w-7 h-7 rounded-full flex items-center justify-center bg-slate-900/95 hover:bg-slate-800 text-sky-300 hover:text-white border border-slate-700/70 shadow-md cursor-pointer pointer-events-auto"
+              >
+                <ChevronRight size={15} />
+              </button>
+            </div>
+          )}
         </div>
-      </div>
+      )}
     </div>
   );
 }

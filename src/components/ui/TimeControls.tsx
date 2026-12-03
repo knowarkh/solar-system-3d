@@ -57,11 +57,11 @@ export function TimeControls() {
         </span>
       )}
 
-      {/* 1. Vue Mobile : Bouton compact déclenchant le menu popover */}
-      <div className="sm:hidden relative">
+      {/* Sélecteur de vitesse compact avec popover flottant au-dessus (économise la largeur du dock) */}
+      <div className="relative">
         <button
           onClick={() => setIsMenuOpen(!isMenuOpen)}
-          className="flex items-center gap-1 px-2.5 py-1 rounded-xl text-xs font-mono font-bold bg-slate-950/70 border border-slate-800 text-sky-400 hover:border-slate-700 cursor-pointer"
+          className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-mono font-bold bg-slate-950/70 border border-slate-800 text-sky-400 hover:border-slate-700 cursor-pointer"
           title="Modifier la vitesse de révolution"
         >
           <Gauge size={12} className="text-slate-400" />
@@ -74,14 +74,14 @@ export function TimeControls() {
           />
         </button>
 
-        {/* Popover mobile flottant au-dessus */}
+        {/* Popover flottant au-dessus */}
         {isMenuOpen && (
           <div className="absolute bottom-full mb-2 left-0 z-30 flex items-center gap-1 bg-slate-950/95 backdrop-blur-2xl p-1.5 rounded-2xl border border-sky-500/30 shadow-2xl shadow-sky-500/10">
             {SPEED_OPTIONS.map((speed) => {
               const isActive = timeSpeed === speed;
               return (
                 <button
-                  key={`speed-m-${speed}`}
+                  key={`speed-${speed}`}
                   onClick={() => {
                     setTimeSpeed(speed);
                     setIsMenuOpen(false);
@@ -98,31 +98,6 @@ export function TimeControls() {
             })}
           </div>
         )}
-      </div>
-
-      {/* 2. Vue Desktop / Tablette (sm:) : Rangée complète immédiate */}
-      <div className="hidden sm:flex items-center gap-1 pl-1 pr-1.5 text-slate-400 text-xs">
-        <Gauge size={13} className="text-slate-500" />
-        <span className="font-mono font-medium">Vitesse</span>
-      </div>
-
-      <div className="hidden sm:flex items-center gap-1 bg-slate-950/60 p-1 rounded-xl border border-slate-800/80">
-        {SPEED_OPTIONS.map((speed) => {
-          const isActive = timeSpeed === speed;
-          return (
-            <button
-              key={`speed-${speed}`}
-              onClick={() => setTimeSpeed(speed)}
-              className={`px-2.5 py-1 text-xs font-mono rounded-lg transition-all cursor-pointer ${
-                isActive
-                  ? 'bg-sky-500 text-slate-950 font-bold shadow-sm'
-                  : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/60'
-              }`}
-            >
-              {speed}x
-            </button>
-          );
-        })}
       </div>
     </div>
   );

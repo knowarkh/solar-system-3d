@@ -31,6 +31,7 @@ export function MissionPanel() {
   const selectedMissionId = useSolarStore((state) => state.selectedMissionId);
   const setSelectedMissionId = useSolarStore((state) => state.setSelectedMissionId);
   const setShowMissions = useSolarStore((state) => state.setShowMissions);
+  const dockTab = useSolarStore((state) => state.dockTab);
   const sheetSnap = useSolarStore((state) => state.sheetSnap);
   const setSheetSnap = useSolarStore((state) => state.setSheetSnap);
   const openGlossary = useSolarStore((state) => state.openGlossary);
@@ -86,7 +87,7 @@ export function MissionPanel() {
                   </span>
                 </div>
 
-                <div className="hidden sm:flex items-center gap-1.5 text-[11px] font-mono text-slate-300 pl-1">
+                <div className="hidden sm:flex lg:hidden items-center gap-1.5 text-[11px] font-mono text-slate-300 pl-1">
                   <span className="px-1.5 py-0.5 bg-slate-800/80 rounded-md border border-slate-700/60">
                     {activeMission.agency}
                   </span>
@@ -100,7 +101,7 @@ export function MissionPanel() {
               <div className="flex items-center gap-1 shrink-0">
                 <button
                   onClick={cycleSheetSnap}
-                  className="flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-medium text-slate-300 hover:text-white bg-slate-800/60 hover:bg-slate-800 border border-slate-700/60 transition-all cursor-pointer"
+                  className="flex lg:hidden items-center gap-1 px-2 py-1 rounded-lg text-xs font-medium text-slate-300 hover:text-white bg-slate-800/60 hover:bg-slate-800 border border-slate-700/60 transition-all cursor-pointer"
                   aria-label={snapButtonLabel}
                 >
                   <span className="hidden sm:inline text-[11px] font-mono">{snapButtonLabel}</span>
@@ -130,7 +131,7 @@ export function MissionPanel() {
               </p>
             </div>
 
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px] font-mono text-slate-400">
+            <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 gap-2 text-[11px] font-mono text-slate-400">
               <div className="bg-slate-950/40 p-2 rounded-lg border border-slate-800/50">
                 <span className="text-slate-500 block text-[10px] flex items-center gap-1">
                   <Building2 size={11} className="text-slate-400" /> AGENCE
@@ -215,7 +216,8 @@ export function MissionPanel() {
       )}
 
       {/* 2. BARRE DE FILTRE TEMPOREL (Passées / En cours / À venir) & SÉLECTEUR DE SONDES */}
-      <div className="flex flex-col gap-1.5 bg-slate-950/85 backdrop-blur-xl rounded-2xl border border-slate-800/90 p-2 shadow-xl">
+      {dockTab === 'missions' && (
+        <div className="flex flex-col gap-1.5 bg-slate-950/85 backdrop-blur-xl rounded-2xl border border-slate-800/90 p-2 shadow-xl">
         {/* Ligne 1 : Filtres d'époque */}
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-1 overflow-x-auto no-scrollbar touch-pan-x">
@@ -289,6 +291,7 @@ export function MissionPanel() {
           })}
         </div>
       </div>
+      )}
     </div>
   );
 }
