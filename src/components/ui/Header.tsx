@@ -1,8 +1,9 @@
 // src/components/ui/Header.tsx
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useSolarStore } from '../../store/solarStore';
 import { PLANETS_DATA, SUN_DATA, findMoonWithParent } from '../../data/planets';
 import { findMissionById } from '../../data/missions';
+import { DEATH_STAR_ID } from '../canvas/DeathStar';
 import {
   ArrowLeft,
   Eye,
@@ -28,6 +29,29 @@ export function Header() {
   const setSelectedPlanetId = useSolarStore((state) => state.setSelectedPlanetId);
   const selectedMissionId = useSolarStore((state) => state.selectedMissionId);
   const setSelectedMissionId = useSolarStore((state) => state.setSelectedMissionId);
+  const deathStarActive = useSolarStore((state) => state.deathStarActive);
+  const toggleDeathStar = useSolarStore((state) => state.toggleDeathStar);
+  const showToast = useSolarStore((state) => state.showToast);
+
+  const logoTapCountRef = useRef<number>(0);
+  const lastLogoTapRef = useRef<number>(0);
+
+  const handleLogoTap = () => {
+    const now = performance.now();
+    if (now - lastLogoTapRef.current <= 1400) {
+      logoTapCountRef.current += 1;
+    } else {
+      logoTapCountRef.current = 1;
+    }
+    lastLogoTapRef.current = now;
+
+    if (logoTapCountRef.current === 3 && !deathStarActive) {
+      showToast('Signal impérial faible détecté…');
+    } else if (logoTapCountRef.current >= 5) {
+      logoTapCountRef.current = 0;
+      toggleDeathStar();
+    }
+  };
 
   const [isFullscreen, setIsFullscreen] = useState(false);
 
@@ -45,6 +69,9 @@ export function Header() {
     }
     if (selectedPlanetId === 'sun') {
       return { label: SUN_DATA.name, color: SUN_DATA.color };
+    }
+    if (selectedPlanetId === DEATH_STAR_ID) {
+      return { label: 'Étoile Noire', color: '#4ade80' };
     }
     if (selectedPlanetId) {
       const planet = PLANETS_DATA.find((p) => p.id === selectedPlanetId);
@@ -115,7 +142,10 @@ export function Header() {
             </div>
           </div>
         ) : (
-          <div className="flex items-center gap-1.5 sm:gap-3 min-w-0">
+          <div
+            onClick={handleLogoTap}
+            className="flex items-center gap-1.5 sm:gap-3 min-w-0 cursor-pointer"
+          >
             <img
               src="/logo.svg"
               alt="Logo Système Solaire 3D"
