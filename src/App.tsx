@@ -7,6 +7,7 @@ import { PlanetQuickBar } from './components/ui/PlanetQuickBar';
 import { MissionPanel } from './components/ui/MissionPanel';
 import { GestureHint } from './components/ui/GestureHint';
 import { HelpModal } from './components/ui/HelpModal';
+import { ToastBanner } from './components/ui/ToastBanner';
 import { useSolarStore } from './store/solarStore';
 
 export default function App() {
@@ -98,6 +99,9 @@ export default function App() {
           </kbd>
         </button>
       )}
+
+      {/* Micro-toast éphémère de confirmation */}
+      <ToastBanner />
 
       {/* Modal didactique d'aide & commandes */}
       <HelpModal />
