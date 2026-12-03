@@ -46,6 +46,7 @@ export function Planet({ planet }: PlanetProps) {
   const isMoonSelected = Boolean(planet.moons?.some((m) => m.id === selectedPlanetId));
   const showMoons = (isSelected || isMoonSelected) && Boolean(planet.moons?.length);
   const radius = getVisualRadius(planet.radiusKm, false, scaleMode);
+  const hitboxRadius = Math.max(radius * 1.8, scaleMode === 'logarithmic' ? 3.2 : 1.8);
   const orbitDistance = getVisualOrbitDistance(planet.orbitDistanceMillionKm, scaleMode);
   const axialTiltRad = (planet.axialTiltDeg * Math.PI) / 180;
 
@@ -90,6 +91,17 @@ export function Planet({ planet }: PlanetProps) {
 
   return (
     <group ref={planetGroupRef}>
+      {/* Hitbox sphérique élargie invisible (raycastable au doigt sur mobile, low-poly 12×12) */}
+      <mesh
+        onClick={(e) => {
+          e.stopPropagation();
+          setSelectedPlanetId(planet.id);
+        }}
+      >
+        <sphereGeometry args={[hitboxRadius, 12, 12]} />
+        <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+      </mesh>
+
       {/* Sous-groupe appliquant l'inclinaison axiale astronomique */}
       <group rotation={[0, 0, axialTiltRad]}>
         {/* Maillage de la planète */}
@@ -145,7 +157,7 @@ export function Planet({ planet }: PlanetProps) {
           />
         ))}
 
-      {/* Étiquette textuelle toujours orientée face à la caméra */}
+      {/* Étiquette textuelle cliquable toujours orientée face à la caméra */}
       <Billboard position={[0, radius + 1.2, 0]}>
         <Text
           fontSize={1.1}
@@ -154,6 +166,10 @@ export function Planet({ planet }: PlanetProps) {
           anchorY="bottom"
           outlineWidth={0.08}
           outlineColor="#090d16"
+          onClick={(e) => {
+            e.stopPropagation();
+            setSelectedPlanetId(planet.id);
+          }}
         >
           {planet.name}
         </Text>

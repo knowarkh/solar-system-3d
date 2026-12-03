@@ -29,6 +29,7 @@ interface MissionProbeProps {
 
 export function MissionProbe({ mission }: MissionProbeProps) {
   const scaleMode = useSolarStore((state) => state.scaleMode);
+  const selectedPlanetId = useSolarStore((state) => state.selectedPlanetId);
   const selectedMissionId = useSolarStore((state) => state.selectedMissionId);
   const setSelectedMissionId = useSolarStore((state) => state.setSelectedMissionId);
   const isPaused = useSolarStore((state) => state.isPaused);
@@ -233,8 +234,14 @@ export function MissionProbe({ mission }: MissionProbeProps) {
   }, -2.5);
 
   const modelScale = isHeliocentric ? (isSelected ? 2.4 : 1.75) : isSelected ? 0.95 : 0.72;
+  const hitboxRadius = Math.max(modelScale * 1.9, isHeliocentric ? 3.8 : 1.4);
   const ringRadius = isHeliocentric ? (isSelected ? 2.8 : 2.1) : 1.05;
   const labelSize = isHeliocentric ? 1.3 : 0.6;
+  const isHostPlanetFocused =
+    selectedPlanetId === mission.primaryTarget ||
+    Boolean(targetPlanet?.moons?.some((m) => m.id === selectedPlanetId));
+  // Labels dynamiques : les sondes locales (JWST, Perseverance, Artemis III) n'encombrent pas la vue globale
+  const showLabel = isHeliocentric || isSelected || isHostPlanetFocused;
 
   return (
     <group>
@@ -325,6 +332,12 @@ export function MissionProbe({ mission }: MissionProbeProps) {
           setSelectedMissionId(mission.id);
         }}
       >
+        {/* Hitbox sphérique élargie invisible pour faciliter la sélection tactile sur mobile */}
+        <mesh>
+          <sphereGeometry args={[hitboxRadius, 10, 10]} />
+          <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+        </mesh>
+
         <group ref={modelSpinRef}>
           <SpacecraftModel type={mission.type} color={mission.color} scale={modelScale} />
         </group>
@@ -342,19 +355,21 @@ export function MissionProbe({ mission }: MissionProbeProps) {
           </mesh>
         )}
 
-        {/* Étiquette toujours orientée face caméra */}
-        <Billboard position={[0, modelScale * 0.95 + (isHeliocentric ? 1.2 : 0.65), 0]}>
-          <Text
-            fontSize={labelSize}
-            color={isSelected ? '#ffffff' : mission.color}
-            anchorX="center"
-            anchorY="bottom"
-            outlineWidth={0.07}
-            outlineColor="#090d16"
-          >
-            {mission.name}
-          </Text>
-        </Billboard>
+        {/* Étiquette dynamique cliquable toujours orientée face caméra */}
+        {showLabel && (
+          <Billboard position={[0, modelScale * 0.95 + (isHeliocentric ? 1.2 : 0.65), 0]}>
+            <Text
+              fontSize={labelSize}
+              color={isSelected ? '#ffffff' : mission.color}
+              anchorX="center"
+              anchorY="bottom"
+              outlineWidth={0.07}
+              outlineColor="#090d16"
+            >
+              {mission.name}
+            </Text>
+          </Billboard>
+        )}
       </group>
     </group>
   );
