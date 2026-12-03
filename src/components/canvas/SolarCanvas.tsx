@@ -6,6 +6,7 @@ import { Planet } from './Planet';
 import { OrbitLine } from './OrbitLine';
 import { FocusController } from './FocusController';
 import { MissionsLayer } from './MissionsLayer';
+import { AsteroidBelt } from './AsteroidBelt';
 import { DeathStar } from './DeathStar';
 import { PLANETS_DATA } from '../../data/planets';
 import { getVisualOrbitDistance } from '../../utils/scale';
@@ -71,6 +72,9 @@ export function SolarCanvas() {
         {PLANETS_DATA.map((planet) => (
           <Planet key={planet.id} planet={planet} />
         ))}
+
+        {/* Ceinture d'astéroïdes principale (360 rochers 3D en 1 seul draw call InstancedMesh) */}
+        <AsteroidBelt />
 
         {/* Calque 3D des missions spatiales (Passées, En cours, À venir) */}
         <MissionsLayer />
