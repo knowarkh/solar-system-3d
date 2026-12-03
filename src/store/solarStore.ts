@@ -55,7 +55,15 @@ interface SolarStore {
   // Micro-toast éphémère de confirmation (changement d'échelle, orbites, pause, immersion)
   toastMessage: string | null;
   toastId: number;
+  showToast: (message: string) => void;
   clearToast: () => void;
+
+  // Easter Eggs (Supernova & Étoile Noire)
+  supernovaActive: boolean;
+  triggerSupernova: () => void;
+  endSupernova: () => void;
+  deathStarActive: boolean;
+  toggleDeathStar: () => void;
 
   // Modal d'aide, commandes & glossaire
   showHelpModal: boolean;
@@ -175,7 +183,48 @@ export const useSolarStore = create<SolarStore>((set) => ({
 
   toastMessage: null,
   toastId: 0,
+  showToast: (message) =>
+    set((state) => ({
+      toastMessage: message,
+      toastId: state.toastId + 1,
+    })),
   clearToast: () => set({ toastMessage: null }),
+
+  supernovaActive: false,
+  triggerSupernova: () =>
+    set((state) => {
+      if (state.supernovaActive) return state;
+      return {
+        supernovaActive: true,
+        // Dézoom cinématique automatique vers la vue globale pour admirer l'onde de choc
+        selectedPlanetId: null,
+        selectedMissionId: null,
+        sheetSnap: 'pill',
+        toastMessage: '⚠️ Instabilité critique — Supernova imminente !',
+        toastId: state.toastId + 1,
+      };
+    }),
+  endSupernova: () =>
+    set((state) => ({
+      supernovaActive: false,
+      toastMessage: 'Rassurez-vous : le Soleil est 8× trop léger pour exploser en supernova !',
+      toastId: state.toastId + 1,
+    })),
+
+  deathStarActive: false,
+  toggleDeathStar: () =>
+    set((state) => {
+      const nextActive = !state.deathStarActive;
+      return {
+        deathStarActive: nextActive,
+        selectedPlanetId:
+          !nextActive && state.selectedPlanetId === 'death-star' ? null : state.selectedPlanetId,
+        toastMessage: nextActive
+          ? '⚠️ Objet inconnu détecté dans la ceinture d’astéroïdes…'
+          : 'L’Étoile Noire a sauté en hyperespace',
+        toastId: state.toastId + 1,
+      };
+    }),
 
   showHelpModal: false,
   helpModalTab: 'controls',
