@@ -3,6 +3,7 @@
 > **L'atlas spatial tridimensionnel interactif, mobile-first et pédagogique.**  
 > Explorez le système solaire à 60 FPS, observez les planètes et leurs lunes à l'échelle, et visualisez l'épopée spatiale à travers le suivi vectoriel 3D des sondes, télescopes et rovers.
 
+[![CI](https://github.com/knowarkh/solar-system-3d/actions/workflows/ci.yml/badge.svg)](https://github.com/knowarkh/solar-system-3d/actions/workflows/ci.yml)
 [![React 19](https://img.shields.io/badge/React-19-blue?style=flat-square&logo=react)](https://react.dev/)
 [![Three.js](https://img.shields.io/badge/Three.js-0.186-black?style=flat-square&logo=three.js)](https://threejs.org/)
 [![React Three Fiber](https://img.shields.io/badge/R3F-v9-red?style=flat-square)](https://docs.pmnd.rs/react-three-fiber)
@@ -12,7 +13,7 @@
 [![Zustand](https://img.shields.io/badge/Zustand-v5-orange?style=flat-square)](https://github.com/pmndrs/zustand)
 [![Supabase](https://img.shields.io/badge/Supabase-Storage%20%26%20Postgres-emerald?style=flat-square&logo=supabase)](https://supabase.com/)
 [![Vercel](https://img.shields.io/badge/Deploy-Vercel%20Edge-black?style=flat-square&logo=vercel)](https://vercel.com/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-amber?style=flat-square)](LICENSE)
+[![Propriétaire](https://img.shields.io/badge/Licence-Tous%20droits%20r%C3%A9serv%C3%A9s-slate?style=flat-square)](#licence)
 
 ---
 
@@ -149,4 +150,5 @@ Le projet intègre un espace documentaire technique exhaustif dans le dossier [`
 ---
 
 ## 📄 Licence
-Ce projet est sous licence MIT.
+**Pas de licence libre (Tous droits réservés) — © 2026 ArkhWorks.**  
+Ce dépôt est rendu public à des fins de transparence technique et de suivi des retours (GitHub Issues). Toute réutilisation, redistribution ou exploitation commerciale sans autorisation préalable est interdite.
