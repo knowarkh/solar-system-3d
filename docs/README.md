@@ -31,6 +31,7 @@ Ces fiches détaillent les concepts clés de notre stack, les compromis techniqu
 | **10** | [Fiches d'Identité Bottom-Sheet, Échelles Relatives & Immersion UX](./tech/10-fiches-identite-bottom-sheet-et-satellites.md) | UI Mobile-First, Échelles & UX | ✅ Implémenté (Sprint 2+) |
 | **11** | [Supabase Storage (CDN Assets) & Table PostgreSQL Missions](./tech/11-supabase-storage-cdn-et-postgresql-missions.md) | Backend & CDN d'Assets | ⏳ Sprint 4 |
 | **12** | [Déploiement Vercel Edge, Budget de Performance & Chunks Rollup](./tech/12-deploiement-vercel-edge-et-budget-performance.md) | Déploiement & Web Vitals | ✅ Implémenté (Sprint 1) |
+| **13** | [Passe UI/UX Mobile, Bottom-Sheet 3 Crans, Hitboxes & PWA Offline](./tech/13-passe-ui-ux-mobile-pwa-hitboxes-bottom-sheet.md) | Ergonomie Mobile & PWA | ✅ Implémenté (Sprint 3+) |
 
 ---
 
