@@ -124,6 +124,8 @@ function DeathStarMesh() {
   const r = scaleMode === 'logarithmic' ? DEATH_STAR_VISUAL_RADIUS : 1.1;
   const hitboxRadius = Math.max(r * 2.1, 3.4);
   const orbitDistance = getVisualOrbitDistance(DEATH_STAR_ORBIT_MILLION_KM, scaleMode);
+  // Altitude au-dessus de l'épaisseur max de la ceinture d'astéroïdes (zéro collision garantie)
+  const orbitElevationY = scaleMode === 'logarithmic' ? 5.4 : 7.2;
 
   // Textures procédurales générées une fois et libérées proprement au démontage (dispose)
   const { colorMap, emissiveMap } = useMemo(() => createDeathStarTextures(), []);
@@ -139,7 +141,7 @@ function DeathStarMesh() {
     if (groupRef.current) {
       groupRef.current.position.set(
         Math.cos(angleRef.current) * orbitDistance,
-        1.8,
+        orbitElevationY,
         Math.sin(angleRef.current) * orbitDistance
       );
       registerCelestialBody(DEATH_STAR_ID, groupRef.current);
@@ -148,7 +150,7 @@ function DeathStarMesh() {
       unregisterCelestialBody(DEATH_STAR_ID);
       resetPointerCursor();
     };
-  }, [orbitDistance]);
+  }, [orbitDistance, orbitElevationY]);
 
   useFrame((_, delta) => {
     if (!groupRef.current) return;
@@ -163,7 +165,7 @@ function DeathStarMesh() {
 
     groupRef.current.position.set(
       Math.cos(angleRef.current) * orbitDistance,
-      1.8,
+      orbitElevationY,
       Math.sin(angleRef.current) * orbitDistance
     );
 
