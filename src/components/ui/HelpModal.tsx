@@ -158,6 +158,12 @@ export function HelpModal() {
                       </kbd>
                     </span>
                   </div>
+                  <div className="col-span-2 bg-slate-950/60 p-2.5 rounded-xl border border-slate-800 flex items-center justify-between">
+                    <span className="text-slate-400">Mode Immersion (masquer l'interface)</span>
+                    <kbd className="px-2 py-0.5 rounded bg-slate-800 text-sky-300 border border-slate-700 text-[11px]">
+                      H
+                    </kbd>
+                  </div>
                 </div>
               </div>
 

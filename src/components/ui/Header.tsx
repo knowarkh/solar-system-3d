@@ -12,6 +12,7 @@ import {
   Minimize2,
   HelpCircle,
   Rocket,
+  PanelTopClose,
 } from 'lucide-react';
 
 export function Header() {
@@ -22,6 +23,7 @@ export function Header() {
   const showMissions = useSolarStore((state) => state.showMissions);
   const toggleShowMissions = useSolarStore((state) => state.toggleShowMissions);
   const toggleHelpModal = useSolarStore((state) => state.toggleHelpModal);
+  const toggleHudHidden = useSolarStore((state) => state.toggleHudHidden);
   const selectedPlanetId = useSolarStore((state) => state.selectedPlanetId);
   const setSelectedPlanetId = useSolarStore((state) => state.setSelectedPlanetId);
   const selectedMissionId = useSolarStore((state) => state.selectedMissionId);
@@ -127,50 +129,52 @@ export function Header() {
         )}
       </div>
 
-      {/* 2. Barre de filtres & commandes d'en-tête */}
-      <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap pointer-events-auto">
-        {/* Toggle Calque 3D Missions Spatiales */}
+      {/* 2. Barre de filtres & commandes d'en-tête : Calques 3D | Échelle | Affichage & Aide */}
+      <div className="flex items-center gap-1 sm:gap-1 flex-wrap pointer-events-auto bg-slate-900/80 backdrop-blur-xl border border-slate-700/60 p-1 rounded-2xl shadow-lg">
+        {/* Calque 1 : Orbites filaires */}
+        <button
+          onClick={toggleShowOrbits}
+          title={showOrbits ? 'Masquer les orbites filaires (O)' : 'Afficher les orbites filaires (O)'}
+          aria-label={showOrbits ? 'Masquer les orbites' : 'Afficher les orbites'}
+          className={`flex items-center gap-1.5 min-h-[34px] px-2.5 sm:px-3 py-1 rounded-xl text-xs font-semibold transition-all cursor-pointer select-none ${
+            showOrbits
+              ? 'bg-sky-500/20 text-sky-200 ring-1 ring-sky-400/45'
+              : 'text-slate-400 hover:text-white hover:bg-slate-800/70'
+          }`}
+        >
+          {showOrbits ? <Eye size={13} className="text-sky-300" /> : <EyeOff size={13} />}
+          <span className="hidden sm:inline">Orbites</span>
+        </button>
+
+        {/* Calque 2 : Missions spatiales */}
         <button
           onClick={toggleShowMissions}
           title={
             showMissions
-              ? 'Masquer le calque des missions spatiales'
-              : 'Afficher les missions spatiales (Passées, En cours, À venir)'
+              ? 'Masquer le calque des missions spatiales (M)'
+              : 'Afficher les missions spatiales (M)'
           }
           aria-label={showMissions ? 'Masquer les missions' : 'Afficher les missions'}
-          className={`flex items-center gap-1.5 min-h-[36px] px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all cursor-pointer select-none backdrop-blur-md ${
+          className={`flex items-center gap-1.5 min-h-[34px] px-2.5 sm:px-3 py-1 rounded-xl text-xs font-semibold transition-all cursor-pointer select-none ${
             showMissions
-              ? 'bg-sky-500/25 text-sky-200 border-sky-400/60 shadow-sm shadow-sky-500/20'
-              : 'bg-slate-900/90 text-slate-300 border-slate-700/60 hover:text-white hover:border-sky-500/40'
+              ? 'bg-sky-500/20 text-sky-200 ring-1 ring-sky-400/45'
+              : 'text-slate-400 hover:text-white hover:bg-slate-800/70'
           }`}
         >
           <Rocket size={13} className={showMissions ? 'text-sky-300' : 'text-amber-400'} />
           <span>Missions</span>
         </button>
 
-        {/* Toggle Affichage des orbites */}
-        <button
-          onClick={toggleShowOrbits}
-          title={showOrbits ? 'Masquer les orbites filaires' : 'Afficher les orbites filaires'}
-          aria-label={showOrbits ? 'Masquer les orbites' : 'Afficher les orbites'}
-          className={`flex items-center gap-1.5 min-h-[36px] px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-medium border transition-all cursor-pointer select-none backdrop-blur-md ${
-            showOrbits
-              ? 'bg-slate-900/90 text-sky-400 border-sky-500/40 shadow-sm'
-              : 'bg-slate-950/60 text-slate-500 border-slate-800 hover:text-slate-300'
-          }`}
-        >
-          {showOrbits ? <Eye size={14} /> : <EyeOff size={14} />}
-          <span className="hidden sm:inline">Orbites</span>
-        </button>
+        <div className="hidden sm:block w-px h-4 bg-slate-700/70 mx-0.5" />
 
-        {/* Toggle Double Système d'Échelles (Logarithmique vs Réel) */}
+        {/* Paramètre physique : Double Système d'Échelles */}
         <button
           onClick={toggleScaleMode}
-          title="Basculer entre l'échelle ergonomique mobile et les distances astronomiques réelles"
-          className="flex items-center gap-1.5 min-h-[36px] px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-900/90 hover:bg-slate-800 text-slate-200 border border-slate-700/60 backdrop-blur-md shadow-md hover:border-sky-500/50 transition-all cursor-pointer select-none"
+          title="Basculer entre l'échelle ergonomique (planètes visibles) et les distances astronomiques réelles"
+          className="flex items-center gap-1.5 min-h-[34px] px-2.5 py-1 rounded-xl text-xs font-semibold text-slate-200 hover:bg-slate-800/70 transition-all cursor-pointer select-none"
         >
           <Sliders size={13} className="text-amber-400 shrink-0" />
-          <span className="hidden sm:inline text-slate-400 font-normal">Échelle :</span>
+          <span className="hidden md:inline text-slate-400 font-normal">Échelle :</span>
           <span className="text-sky-400 uppercase tracking-wider text-[10px] sm:text-[11px]">
             {scaleMode === 'logarithmic' ? (
               <>
@@ -183,22 +187,35 @@ export function Header() {
           </span>
         </button>
 
-        {/* Bouton Guide des Commandes */}
+        <div className="hidden sm:block w-px h-4 bg-slate-700/70 mx-0.5" />
+
+        {/* Mode Immersion (masque l'interface — raccourci H) */}
+        <button
+          onClick={toggleHudHidden}
+          title="Mode Immersion — Masquer l'interface (H)"
+          aria-label="Mode Immersion"
+          className="hidden sm:flex items-center gap-1.5 min-h-[34px] px-2 xl:px-2.5 py-1 rounded-xl text-xs font-medium text-slate-300 hover:text-white hover:bg-slate-800/70 transition-all cursor-pointer select-none"
+        >
+          <PanelTopClose size={14} className="text-slate-400" />
+          <span className="hidden xl:inline">Immersion</span>
+        </button>
+
+        {/* Guide des Commandes & Glossaire */}
         <button
           onClick={toggleHelpModal}
-          title="Guide des commandes & raccourcis"
-          aria-label="Aide et raccourcis"
-          className="flex items-center justify-center w-9 h-9 rounded-xl text-xs bg-slate-900/90 hover:bg-slate-800 text-sky-400 hover:text-sky-300 border border-slate-700/60 backdrop-blur-md transition-all cursor-pointer select-none"
+          title="Guide des commandes & glossaire astronomique"
+          aria-label="Aide et glossaire"
+          className="flex items-center justify-center w-8 h-8 rounded-xl text-sky-400 hover:text-sky-300 hover:bg-slate-800/70 transition-all cursor-pointer select-none"
         >
           <HelpCircle size={15} />
         </button>
 
-        {/* Mode Plein Écran Immersif */}
+        {/* Mode Plein Écran */}
         <button
           onClick={toggleFullscreen}
-          title={isFullscreen ? 'Quitter le plein écran' : 'Mode plein écran immersif'}
+          title={isFullscreen ? 'Quitter le plein écran' : 'Passer en plein écran'}
           aria-label={isFullscreen ? 'Quitter le plein écran' : 'Mode plein écran'}
-          className="flex items-center justify-center w-9 h-9 rounded-xl text-xs bg-slate-900/90 hover:bg-slate-800 text-slate-300 hover:text-white border border-slate-700/60 backdrop-blur-md transition-all cursor-pointer select-none"
+          className="flex items-center justify-center w-8 h-8 rounded-xl text-slate-300 hover:text-white hover:bg-slate-800/70 transition-all cursor-pointer select-none"
         >
           {isFullscreen ? <Minimize2 size={14} /> : <Maximize2 size={14} />}
         </button>
