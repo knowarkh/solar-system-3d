@@ -47,10 +47,15 @@ interface SolarStore {
   showOrbits: boolean;
   toggleShowOrbits: () => void;
 
-  // Mode Immersion / Zen (masque le HUD pour contempler la 3D plein écran)
+  // Mode Immersion (masque le HUD pour contempler la 3D plein écran)
   isHudHidden: boolean;
   toggleHudHidden: () => void;
   setHudHidden: (hidden: boolean) => void;
+
+  // Micro-toast éphémère de confirmation (changement d'échelle, orbites, pause, immersion)
+  toastMessage: string | null;
+  toastId: number;
+  clearToast: () => void;
 
   // Modal d'aide, commandes & glossaire
   showHelpModal: boolean;
@@ -92,6 +97,8 @@ export const useSolarStore = create<SolarStore>((set) => ({
         showMissions: nextShow,
         selectedMissionId: nextShow ? state.selectedMissionId : null,
         dockTab: nextShow ? 'missions' : 'planets',
+        toastMessage: nextShow ? 'Missions spatiales affichées' : 'Missions spatiales masquées',
+        toastId: state.toastId + 1,
       };
     }),
   setShowMissions: (show) =>
@@ -125,23 +132,50 @@ export const useSolarStore = create<SolarStore>((set) => ({
 
   scaleMode: 'logarithmic',
   toggleScaleMode: () =>
-    set((state) => ({
-      scaleMode: state.scaleMode === 'logarithmic' ? 'real' : 'logarithmic',
-    })),
+    set((state) => {
+      const nextMode = state.scaleMode === 'logarithmic' ? 'real' : 'logarithmic';
+      return {
+        scaleMode: nextMode,
+        toastMessage:
+          nextMode === 'logarithmic'
+            ? 'Échelle ergonomique (planètes visibles)'
+            : 'Échelle réelle (proportions astronomiques)',
+        toastId: state.toastId + 1,
+      };
+    }),
   setScaleMode: (mode) => set({ scaleMode: mode }),
 
   timeSpeed: 1.0,
   setTimeSpeed: (speed) => set({ timeSpeed: speed }),
   isPaused: false,
-  togglePause: () => set((state) => ({ isPaused: !state.isPaused })),
+  togglePause: () =>
+    set((state) => ({
+      isPaused: !state.isPaused,
+      toastMessage: !state.isPaused ? 'Simulation en pause' : 'Simulation reprise',
+      toastId: state.toastId + 1,
+    })),
   setPaused: (paused) => set({ isPaused: paused }),
 
   showOrbits: true,
-  toggleShowOrbits: () => set((state) => ({ showOrbits: !state.showOrbits })),
+  toggleShowOrbits: () =>
+    set((state) => ({
+      showOrbits: !state.showOrbits,
+      toastMessage: !state.showOrbits ? 'Orbites affichées' : 'Orbites masquées',
+      toastId: state.toastId + 1,
+    })),
 
   isHudHidden: false,
-  toggleHudHidden: () => set((state) => ({ isHudHidden: !state.isHudHidden })),
+  toggleHudHidden: () =>
+    set((state) => ({
+      isHudHidden: !state.isHudHidden,
+      toastMessage: !state.isHudHidden ? 'Mode Immersion activé (H)' : 'Interface réaffichée',
+      toastId: state.toastId + 1,
+    })),
   setHudHidden: (hidden) => set({ isHudHidden: hidden }),
+
+  toastMessage: null,
+  toastId: 0,
+  clearToast: () => set({ toastMessage: null }),
 
   showHelpModal: false,
   helpModalTab: 'controls',
