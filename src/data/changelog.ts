@@ -1,0 +1,84 @@
+// src/data/changelog.ts
+export type ReleaseChannel = 'alpha' | 'beta' | 'rc' | 'stable';
+export type ChangelogChangeType = 'feat' | 'fix' | 'perf' | 'docs';
+
+export interface ChangelogItem {
+  type: ChangelogChangeType;
+  text: string;
+}
+
+export interface ChangelogEntry {
+  version: string;
+  date: string;
+  channel: ReleaseChannel;
+  title: string;
+  changes: ChangelogItem[];
+}
+
+export const APP_VERSION = '1.0.0-beta.1';
+
+/**
+ * Déduit automatiquement le canal de publication à partir du numéro SemVer.
+ */
+export function getReleaseChannel(version: string): ReleaseChannel {
+  const normalized = version.toLowerCase();
+  if (normalized.includes('-alpha')) return 'alpha';
+  if (normalized.includes('-beta')) return 'beta';
+  if (normalized.includes('-rc')) return 'rc';
+  return 'stable';
+}
+
+/**
+ * Journal des versions embarqué (100 % disponible hors ligne dans la modale d'aide).
+ * Classé de la version la plus récente à la plus ancienne.
+ */
+export const APP_CHANGELOG: ChangelogEntry[] = [
+  {
+    version: '1.0.0-beta.1',
+    date: '2026-12-03',
+    channel: 'beta',
+    title: 'Bêta 1 — Atlas 3D complet, Missions Spatiales, Ergonomie Mobile/Desktop & PWA',
+    changes: [
+      {
+        type: 'feat',
+        text: 'Exploration 3D temps réel du Soleil, des 8 planètes, de 11 satellites naturels majeurs et de la ceinture d’astéroïdes (360 rochers instanciés en 1 seul draw call GPU).',
+      },
+      {
+        type: 'feat',
+        text: 'Module Missions Spatiales (Passées, En cours, À venir) : trajectoires splines Catmull-Rom, modèles 3D procéduraux (Voyager 1 & 2, Cassini, JWST au point L2, BepiColombo, Perseverance, Artemis III, Dragonfly).',
+      },
+      {
+        type: 'feat',
+        text: 'Interface adaptative Mobile & Desktop : Bottom-Sheet tactile 3 crans sur smartphone, Side Inspector droit sur desktop avec décalage caméra automatique (setFocalOffset), Mode Immersion (H) et dock unifié Planètes | Missions.',
+      },
+      {
+        type: 'feat',
+        text: 'Double système d’échelles (Ergonomique vs Réelle), repères en UA & temps-lumière, glossaire astronomique interactif et 2 Easter Eggs cachés.',
+      },
+      {
+        type: 'perf',
+        text: 'Optimisations WebGL mobile 60 FPS (DPR capé [1, 1.5], sphères ≤ 32×32, hitboxes élargies, labels dynamiques) et mode PWA hors ligne avec cache CacheFirst.',
+      },
+      {
+        type: 'docs',
+        text: 'Onglets Notes de version et Contact (GitHub Issues + formulaire privé Web3Forms anti-spam) intégrés dans le guide.',
+      },
+    ],
+  },
+  {
+    version: '0.3.0-alpha.1',
+    date: '2026-11-28',
+    channel: 'alpha',
+    title: 'Alpha — Socle WebGL R3F, Caméra Cinématique & Satellites Naturels',
+    changes: [
+      {
+        type: 'feat',
+        text: 'Socle Vite + React 19 + TypeScript strict, scène Three.js / React Three Fiber avec orbites vectorielles Line2 et révolution képlérienne temps réel.',
+      },
+      {
+        type: 'feat',
+        text: 'Contrôleur caméra cinématique FocusController (Drei CameraControls) avec poursuite fluide des astres en mouvement et carousel tactile.',
+      },
+    ],
+  },
+];

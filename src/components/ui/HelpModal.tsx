@@ -10,7 +10,12 @@ import {
   Keyboard,
   Sliders,
   BookOpen,
+  History,
+  Mail,
 } from 'lucide-react';
+import { ChangelogTab } from './ChangelogTab';
+import { ContactTab } from './ContactTab';
+import { APP_VERSION } from '../../data/changelog';
 
 export function HelpModal() {
   const showHelpModal = useSolarStore((state) => state.showHelpModal);
@@ -33,16 +38,28 @@ export function HelpModal() {
         <div className="flex items-center justify-between border-b border-slate-800 pb-3 shrink-0">
           <div className="flex items-center gap-2.5">
             <div className="p-2 rounded-xl bg-sky-500/20 text-sky-400 border border-sky-500/30">
-              {helpModalTab === 'controls' ? <HelpCircle size={18} /> : <BookOpen size={18} />}
+              {helpModalTab === 'controls' && <HelpCircle size={18} />}
+              {helpModalTab === 'glossary' && <BookOpen size={18} />}
+              {helpModalTab === 'changelog' && <History size={18} />}
+              {helpModalTab === 'contact' && <Mail size={18} />}
             </div>
             <div>
-              <h2 className="text-base sm:text-lg font-bold">
-                {helpModalTab === 'controls' ? 'Guide des Commandes' : 'Glossaire Spatial'}
+              <h2 className="text-base sm:text-lg font-bold flex items-center gap-2">
+                <span>
+                  {helpModalTab === 'controls' && 'Guide des Commandes'}
+                  {helpModalTab === 'glossary' && 'Glossaire Spatial'}
+                  {helpModalTab === 'changelog' && 'Notes de Version'}
+                  {helpModalTab === 'contact' && 'Contact & Retours'}
+                </span>
+                <span className="text-[10px] font-mono font-semibold px-1.5 py-0.5 rounded-md bg-sky-500/15 text-sky-300 border border-sky-400/35">
+                  v{APP_VERSION}
+                </span>
               </h2>
               <p className="text-xs text-slate-400">
-                {helpModalTab === 'controls'
-                  ? "Navigation & Raccourcis de l'atlas 3D"
-                  : 'Comprendre les unités et termes astronomiques'}
+                {helpModalTab === 'controls' && "Navigation & Raccourcis de l'atlas 3D"}
+                {helpModalTab === 'glossary' && 'Comprendre les unités et termes astronomiques'}
+                {helpModalTab === 'changelog' && 'Nouveautés et historique des versions'}
+                {helpModalTab === 'contact' && 'Signaler un bug, suggérer une idée ou écrire'}
               </p>
             </div>
           </div>
@@ -55,29 +72,51 @@ export function HelpModal() {
           </button>
         </div>
 
-        {/* Sélecteur d'onglets Commandes / Glossaire */}
-        <div className="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-slate-950/70 border border-slate-800 shrink-0">
+        {/* Sélecteur 4 onglets : Commandes / Glossaire / Versions / Contact */}
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-1 p-1 rounded-xl bg-slate-950/70 border border-slate-800 shrink-0">
           <button
             onClick={() => setHelpModalTab('controls')}
-            className={`flex items-center justify-center gap-1.5 py-1.5 px-3 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+            className={`flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
               helpModalTab === 'controls'
                 ? 'bg-sky-500/25 text-sky-200 border border-sky-400/50'
                 : 'text-slate-400 hover:text-white border border-transparent'
             }`}
           >
-            <Keyboard size={14} />
+            <Keyboard size={13} />
             <span>Commandes</span>
           </button>
           <button
             onClick={() => setHelpModalTab('glossary')}
-            className={`flex items-center justify-center gap-1.5 py-1.5 px-3 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+            className={`flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
               helpModalTab === 'glossary'
                 ? 'bg-sky-500/25 text-sky-200 border border-sky-400/50'
                 : 'text-slate-400 hover:text-white border border-transparent'
             }`}
           >
-            <BookOpen size={14} />
-            <span>Glossaire ({GLOSSARY_ENTRIES.length})</span>
+            <BookOpen size={13} />
+            <span>Glossaire</span>
+          </button>
+          <button
+            onClick={() => setHelpModalTab('changelog')}
+            className={`flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+              helpModalTab === 'changelog'
+                ? 'bg-sky-500/25 text-sky-200 border border-sky-400/50'
+                : 'text-slate-400 hover:text-white border border-transparent'
+            }`}
+          >
+            <History size={13} />
+            <span>Versions</span>
+          </button>
+          <button
+            onClick={() => setHelpModalTab('contact')}
+            className={`flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+              helpModalTab === 'contact'
+                ? 'bg-sky-500/25 text-sky-200 border border-sky-400/50'
+                : 'text-slate-400 hover:text-white border border-transparent'
+            }`}
+          >
+            <Mail size={13} />
+            <span>Contact</span>
           </button>
         </div>
 
@@ -180,7 +219,7 @@ export function HelpModal() {
                 </div>
               </div>
             </>
-          ) : (
+          ) : helpModalTab === 'glossary' ? (
             <div className="flex flex-col gap-2">
               {GLOSSARY_ENTRIES.map((entry) => (
                 <div
@@ -204,6 +243,10 @@ export function HelpModal() {
                 </div>
               ))}
             </div>
+          ) : helpModalTab === 'changelog' ? (
+            <ChangelogTab />
+          ) : (
+            <ContactTab />
           )}
         </div>
       </div>

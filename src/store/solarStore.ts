@@ -5,7 +5,7 @@ import type { MissionStatus } from '../types/mission';
 import { findMissionById } from '../data/missions';
 
 export type MissionFilter = MissionStatus | 'all';
-export type HelpModalTab = 'controls' | 'glossary';
+export type HelpModalTab = 'controls' | 'glossary' | 'changelog' | 'contact';
 export type SheetSnap = 'pill' | 'half' | 'full';
 export type DockTab = 'planets' | 'missions';
 
