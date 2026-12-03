@@ -15,6 +15,7 @@ export default defineConfig({
       workbox: {
         globPatterns: ['**/*.{js,css,html,ico,png,svg,webmanifest}'],
         maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
+        navigateFallbackDenylist: [/^\/_vercel\//],
         runtimeCaching: [
           {
             // Stratégie CacheFirst pour les textures WebP/KTX2 et modèles GLB (locaux ou CDN Supabase)
