@@ -35,7 +35,7 @@
   ],
   "rewrites": [
     {
-      "source": "/((?!_vercel/|assets/|icons/|sw\\.js|registerSW\\.js|workbox-.*|manifest\\.webmanifest|favicon\\.svg|apple-touch-icon\\.png|logo\\.svg).*)",
+      "source": "/((?!_vercel/|assets/|icons/|sw\\.js|registerSW\\.js|workbox-.*|manifest\\.webmanifest|robots\\.txt|sitemap\\.xml|favicon\\.svg|apple-touch-icon\\.png|logo\\.svg).*)",
       "destination": "/index.html"
     }
   ]
