@@ -6,6 +6,7 @@ import { Planet } from './Planet';
 import { OrbitLine } from './OrbitLine';
 import { FocusController } from './FocusController';
 import { MissionsLayer } from './MissionsLayer';
+import { DeathStar } from './DeathStar';
 import { PLANETS_DATA } from '../../data/planets';
 import { getVisualOrbitDistance } from '../../utils/scale';
 import { useSolarStore } from '../../store/solarStore';
@@ -73,6 +74,9 @@ export function SolarCanvas() {
 
         {/* Calque 3D des missions spatiales (Passées, En cours, À venir) */}
         <MissionsLayer />
+
+        {/* Easter Egg : Étoile Noire (montée uniquement après 5 taps sur le logo) */}
+        <DeathStar />
       </Canvas>
     </div>
   );

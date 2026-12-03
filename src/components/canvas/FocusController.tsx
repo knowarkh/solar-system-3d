@@ -9,6 +9,7 @@ import { findMissionById } from '../../data/missions';
 import { getMissionRegistryId } from '../../utils/trajectories';
 import { getVisualMoonRadius, getVisualRadius } from '../../utils/scale';
 import { getCelestialBodyPosition } from '../../utils/celestialRegistry';
+import { DEATH_STAR_ID, DEATH_STAR_VISUAL_RADIUS } from './DeathStar';
 
 // Vecteurs statiques partagés réutilisés en boucle (zéro allocation GPU / zéro Garbage Collection)
 const _planetPos = new THREE.Vector3(0, 0, 0);
@@ -75,6 +76,13 @@ export function FocusController() {
       targetDistanceRef.current = targetDistance;
       controlsRef.current.dollyTo(targetDistance, true);
       controlsRef.current.rotatePolarTo(Math.PI / 2.3, true);
+    } else if (selectedPlanetId === DEATH_STAR_ID) {
+      // 2B. Vue focalisée sur l'Easter Egg Étoile Noire
+      const r = scaleMode === 'logarithmic' ? DEATH_STAR_VISUAL_RADIUS : 1.1;
+      const targetDistance = Math.max(r * 4.6, 5.5);
+      targetDistanceRef.current = targetDistance;
+      controlsRef.current.dollyTo(targetDistance, true);
+      controlsRef.current.rotatePolarTo(Math.PI / 2.35, true);
     } else {
       // 3. Vue focalisée sur une planète
       const planet = PLANETS_DATA.find((p) => p.id === selectedPlanetId);
