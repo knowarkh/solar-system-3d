@@ -12,6 +12,7 @@ import {
 } from '../../utils/scale';
 import { useSolarStore } from '../../store/solarStore';
 import { registerCelestialBody, unregisterCelestialBody } from '../../utils/celestialRegistry';
+import { setPointerCursor, resetPointerCursor } from '../../utils/cursor';
 import { Moon } from './Moon';
 
 // Fonction d'angle initial déterministe et pure (conforme React 19)
@@ -93,6 +94,11 @@ export function Planet({ planet }: PlanetProps) {
     <group ref={planetGroupRef}>
       {/* Hitbox sphérique élargie invisible (raycastable au doigt sur mobile, low-poly 12×12) */}
       <mesh
+        onPointerOver={(e) => {
+          e.stopPropagation();
+          setPointerCursor();
+        }}
+        onPointerOut={resetPointerCursor}
         onClick={(e) => {
           e.stopPropagation();
           setSelectedPlanetId(planet.id);
@@ -166,6 +172,11 @@ export function Planet({ planet }: PlanetProps) {
           anchorY="bottom"
           outlineWidth={0.08}
           outlineColor="#090d16"
+          onPointerOver={(e) => {
+            e.stopPropagation();
+            setPointerCursor();
+          }}
+          onPointerOut={resetPointerCursor}
           onClick={(e) => {
             e.stopPropagation();
             setSelectedPlanetId(planet.id);
