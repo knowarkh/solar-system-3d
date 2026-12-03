@@ -16,7 +16,7 @@ export function TimeControls() {
 
   // Fermer le popover si clic à l'extérieur
   useEffect(() => {
-    function handleClickOutside(e: MouseEvent) {
+    function handleClickOutside(e: MouseEvent | TouchEvent) {
       if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
         setIsMenuOpen(false);
       }

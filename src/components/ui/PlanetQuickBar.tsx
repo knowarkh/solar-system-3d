@@ -36,6 +36,8 @@ export function PlanetQuickBar() {
   const isHudHidden = useSolarStore((state) => state.isHudHidden);
   const toggleHudHidden = useSolarStore((state) => state.toggleHudHidden);
   const setHudHidden = useSolarStore((state) => state.setHudHidden);
+  const showHelpModal = useSolarStore((state) => state.showHelpModal);
+  const setShowHelpModal = useSolarStore((state) => state.setShowHelpModal);
   const openGlossary = useSolarStore((state) => state.openGlossary);
 
   const scrollContainerRef = useRef<HTMLDivElement>(null);
@@ -130,6 +132,10 @@ export function PlanetQuickBar() {
         }
       } else if (e.key === 'Escape') {
         e.preventDefault();
+        if (showHelpModal) {
+          setShowHelpModal(false);
+          return;
+        }
         if (isHudHidden) {
           setHudHidden(false);
           return;
@@ -155,9 +161,11 @@ export function PlanetQuickBar() {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [
     activeIndex,
+    showHelpModal,
     isHudHidden,
     setSelectedPlanetId,
     setSelectedMissionId,
+    setShowHelpModal,
     setHudHidden,
     toggleHudHidden,
     togglePause,
