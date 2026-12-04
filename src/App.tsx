@@ -8,6 +8,7 @@ import { MissionPanel } from './components/ui/MissionPanel';
 import { GestureHint } from './components/ui/GestureHint';
 import { HelpModal } from './components/ui/HelpModal';
 import { ToastBanner } from './components/ui/ToastBanner';
+import { PwaUpdateManager } from './components/ui/PwaUpdateManager';
 import { useSolarStore } from './store/solarStore';
 
 export default function App() {
@@ -102,6 +103,9 @@ export default function App() {
 
       {/* Micro-toast éphémère de confirmation */}
       <ToastBanner />
+
+      {/* Cycle de vie PWA : mise à jour disponible, notice post-version et indicateur hors-ligne */}
+      <PwaUpdateManager />
 
       {/* Modal didactique d'aide & commandes */}
       <HelpModal />

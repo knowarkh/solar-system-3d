@@ -44,3 +44,27 @@ Cette fiche documente les choix d'ingénierie et les compromis (*trade-offs*) mi
 - Configuré dans [vite.config.ts](../../vite.config.ts) avec `registerType: 'autoUpdate'` et `manifest: false` (conservation de `public/manifest.webmanifest` comme source unique de vérité).
 - **App Shell précaché** (`dist/sw.js`) pour des ouvertures instantanées et un usage hors ligne.
 - **Stratégie `CacheFirst`** (`solar-textures-3d-cache`, 30 jours, `statuses: [0, 200]`) prête pour les futures textures WebP/KTX2 et modèles GLB du Sprint 4 (Supabase Storage).
+
+
+---
+
+## 🔄 Cycle de Vie PWA & Notification de Mise à Jour (`PwaUpdateManager`)
+
+### Compromis d'ingénierie (*Trade-offs*)
+| Approche | Avantages | Inconvénients |
+| :--- | :--- | :--- |
+| **`registerType: 'autoUpdate'`** *(initial)* | Zéro UI à maintenir | Recharge silencieusement sans prévenir l'utilisateur (ou laisse l'ancien bundle actif jusqu'à fermeture complète de tous les onglets) ; aucune mise en avant des nouveautés. |
+| **Modale bloquante plein écran** | Impossible à manquer | Interrompt brutalement l'exploration 3D en cours sur mobile. |
+| **Mode `prompt` + carte flottante (`PwaUpdateManager`)** *(retenue)* | L'utilisateur choisit quand actualiser (« Actualiser » / « Plus tard »), zéro coupure 3D, notice post-mise à jour vers les Notes de Version, et indicateur hors-ligne intégré. | Nécessite `vite-plugin-pwa/react` (`workbox-window`, +2,2 Ko gzip). |
+
+### Architecture retenue (`src/components/ui/PwaUpdateManager.tsx`)
+1. **Détection active (`useRegisterSW` en mode `prompt`) :**
+   - Vérification au lancement à froid (PWA mobile), toutes les heures (`1 h`) et au retour au premier plan (`visibilitychange` / `focus` avec throttle `15 min`).
+   - **Snooze 24 h** mémorisé dans `localStorage` et lié au `scriptURL` du Service Worker en attente (une nouvelle release ultérieure réaffiche immédiatement la notification).
+   - **Actualisation fiable :** écouteur `controllerchange` + `updateServiceWorker(true)` + `postMessage({ type: 'SKIP_WAITING' })` + filet de sécurité `setTimeout(1200 ms)`.
+2. **Notice post-mise à jour (« Nouveautés ») :**
+   - Compare `APP_VERSION` avec `localStorage` (`solar_system_3d_last_seen_version`). Hors premier lancement, si une entrée correspond dans `APP_CHANGELOG`, affiche une carte avec lien direct vers l'onglet **Versions** de `HelpModal`.
+3. **Indicateur hors-ligne :**
+   - Écoute les événements natifs `online` / `offline` pour signaler discrètement que le cache local PWA prend le relais.
+4. **Ergonomie 3D / Mobile :**
+   - Conteneur parent en `pointer-events-none` et cartes en `pointer-events-auto`, ancrées sous l'en-tête (`top-16 sm:top-20 sm:left-4`) pour ne jamais masquer le dock tactile en bas ni le Side Inspector à droite sur desktop.
