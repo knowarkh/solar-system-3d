@@ -2,6 +2,11 @@
 
 Ce fichier fournit le contexte opérationnel, les contraintes d'architecture et les règles de développement pour tout agent d'assistance IA (Antigravity, Gemini CLI, Claude Code, Cursor) intervenant sur le projet **Système Solaire 3D**.
 
+> **Classification du dépôt (§2.6 Playbook ArkhWorks) : PROJET PUBLIC**
+> - **Domaine de production :** `https://solarsystem.arkhworks.com` (dépôt GitHub **Public** `knowarkh/solar-system-3d`, licence propriétaire tous droits réservés).
+> - **Visibilité & SEO :** SEO ouvert (`robots.txt`, `sitemap.xml`, `canonical`, JSON-LD `WebApplication`), référencé sur `arkhworks-hub` et `status.arkhworks.com` (Better Stack). Branches Preview (`dev`) protégées par **Vercel Authentication** (*Standard Protection*).
+> - **Contact & Confidentialité :** Formulaire privé Web3Forms (destinataire configuré uniquement dans le dashboard Web3Forms, **jamais** d'adresse e-mail personnelle ni de chemin local `/home/...` dans le code ou les docs) + GitHub Issues piloté par `src/lib/featureFlags.ts`.
+
 ---
 
 ## 🎯 Vision & Objectif Critique

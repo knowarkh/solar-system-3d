@@ -5,7 +5,7 @@
 
 [![CI](https://github.com/knowarkh/solar-system-3d/actions/workflows/ci.yml/badge.svg)](https://github.com/knowarkh/solar-system-3d/actions/workflows/ci.yml)
 [![React 19](https://img.shields.io/badge/React-19-blue?style=flat-square&logo=react)](https://react.dev/)
-[![Three.js](https://img.shields.io/badge/Three.js-0.186-black?style=flat-square&logo=three.js)](https://threejs.org/)
+[![Three.js](https://img.shields.io/badge/Three.js-0.187-black?style=flat-square&logo=three.js)](https://threejs.org/)
 [![React Three Fiber](https://img.shields.io/badge/R3F-v9-red?style=flat-square)](https://docs.pmnd.rs/react-three-fiber)
 [![TypeScript](https://img.shields.io/badge/TypeScript-Strict-blue?style=flat-square&logo=typescript)](https://www.typescriptlang.org/)
 [![Vite](https://img.shields.io/badge/Vite-8-646CFF?style=flat-square&logo=vite)](https://vitejs.dev/)
@@ -44,7 +44,7 @@
 - **Fiches Adaptatives & Décalage Caméra (`setFocalOffset`) :** Tiroir tactile rétractable à **3 crans** (pilule / 40 % / 82 %) sur mobile, et **Side Inspector flottant à droite** sur desktop (`lg:`), avec décalage caméra automatique (vertical sur mobile, horizontal sur desktop) sans jamais décentrer le pivot d'orbite.
 - **Précision du Tap & Labels Dynamiques :** Hitboxes sphériques élargies (raycastables) + étiquettes WebGL `<Billboard><Text>` cliquables ; les satellites naturels (11 lunes majeures) et les sondes locales (`JWST`, `Perseverance`, `Artemis III`) ne se révèlent qu'au focus.
 - **Dock Unifié & Mode Immersion (`H`) :** Commutateur `Planètes | Missions` dans le dock inférieur (gardant planètes et missions visibles simultanément en 3D), contrôle de vitesse compact, indicateurs de défilement latéraux et **Mode Immersion** (`H`) pour masquer totalement l'interface.
-- **PWA Standalone & Hors Ligne (`vite-plugin-pwa`) :** Manifeste installable, App Shell précaché et stratégie `CacheFirst` prête pour les textures WebP/KTX2 et modèles GLB.
+- **PWA Standalone, Mises à jour & Hors Ligne (`vite-plugin-pwa`) :** Manifeste installable, App Shell précaché, gestionnaire de mise à jour non intrusif (`PwaUpdateManager` en mode `prompt` avec snooze 24 h, notice de version et indicateur hors-ligne) et stratégie `CacheFirst` prête pour les textures WebP/KTX2 et modèles GLB.
 - **Pédagogie & Repères Relatifs :** Comparaisons « vs Terre », distances en **UA** et **temps-lumière**, et **glossaire astronomique** intégré.
 
 ### ☁️ Architecture Cloud & CDN d'Assets (Supabase)
@@ -82,8 +82,9 @@ npm install
 ```
 
 ### 3. Variables d'Environnement (Optionnel)
-Créez un fichier `.env.local` à la racine si vous souhaitez connecter votre propre instance Supabase :
+Créez un fichier `.env.local` à la racine (voir `.env.example`) pour activer le formulaire privé Web3Forms et/ou connecter votre instance Supabase :
 ```env
+VITE_WEB3FORMS_ACCESS_KEY=votre-cle-publique-web3forms
 VITE_SUPABASE_URL=https://votre-projet.supabase.co
 VITE_SUPABASE_ANON_KEY=votre-cle-anon-publique
 ```

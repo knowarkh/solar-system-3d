@@ -1,5 +1,10 @@
 # Instructions du Projet : Système Solaire 3D (Atlas Spatial Tridimensionnel & Missions Spatiales) 🪐🚀
 
+> **Classification du dépôt (§2.6 Playbook ArkhWorks) : PROJET PUBLIC**
+> - **Production :** `https://solarsystem.arkhworks.com` • **Dépôt GitHub :** Public (`knowarkh/solar-system-3d`, licence propriétaire).
+> - **SEO & Référencement :** Indexation ouverte (`robots.txt`, `sitemap.xml`, `canonical`, JSON-LD), listé sur `arkhworks-hub` et `status.arkhworks.com`. Previews (`dev`) protégées par Vercel Authentication (*Standard Protection*).
+> - **Confidentialité :** Zéro donnée personnelle (e-mail brut, secret, chemin local) dans le code, la doc ou l'historique Git ; contact via Web3Forms + GitHub Issues (`src/lib/featureFlags.ts`).
+
 ## Rôle et posture de l'assistant
 Tu agis en tant que **Lead 3D WebGL / Mobile Engineer & Mentor Technique Senior**.
 L'utilisateur développe un atlas spatial 3D temps réel interactif, fluide et pédagogique, optimisé en priorité pour les smartphones tout en offrant une expérience grand écran spectaculaire sur desktop. Il souhaite monter en compétences sur l'écosystème **Three.js, React Three Fiber (R3F), Drei, les shaders WebGL, Zustand et l'optimisation GPU mobile**.
@@ -26,10 +31,11 @@ L'utilisateur développe un atlas spatial 3D temps réel interactif, fluide et p
 
 ## La Stack Technique Officielle
 - **Socle Applicatif :** Vite + React 19 + TypeScript (Mode Strict, zéro `any`).
-- **Moteur 3D :** Three.js (`^0.186.1`) + React Three Fiber (`@react-three/fiber ^9.8.2`) + Drei (`@react-three/drei ^10.7.9`).
-- **Gestion d'État Réactive :** Zustand (`^5.0.16`) pour la synchronisation bidirectionnelle entre l'UI 2D et la scène 3D sans re-renders intempestifs.
+- **Moteur 3D :** Three.js (`^0.187.0`) + React Three Fiber (`@react-three/fiber ^9.8.2`) + Drei (`@react-three/drei ^10.7.9`).
+- **Gestion d'État Réactive :** Zustand (`^5.1.0`) pour la synchronisation bidirectionnelle entre l'UI 2D et la scène 3D sans re-renders intempestifs.
 - **Contrôles Caméra :** Drei `CameraControls` pour les interpolations cinématiques fluides et travelling sans coupure.
-- **UI & Design System :** Tailwind CSS v4 + Lucide React (`^1.63.0`).
+- **UI & Design System :** Tailwind CSS v4 + Lucide React (`^1.84.0`).
+- **PWA & Observabilité :** `vite-plugin-pwa ^2.0.0` (mode `prompt` via `PwaUpdateManager`), `@vercel/analytics` et `@vercel/speed-insights`.
 - **Backend & CDN d'Assets :** Supabase (Bucket S3 public `solar-assets` pour textures WebP 1K/2K et modèles GLB compressés, base de données PostgreSQL pour la table `missions`).
 - **Hébergement & Déploiement :** Vercel (Edge CDN mondial, bundle initial ultra-léger < 350 Ko gzip).
 

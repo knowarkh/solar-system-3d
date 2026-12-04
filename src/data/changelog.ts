@@ -15,7 +15,7 @@ export interface ChangelogEntry {
   changes: ChangelogItem[];
 }
 
-export const APP_VERSION = '1.0.0-beta.1';
+export const APP_VERSION = '1.0.0-beta.2';
 
 /**
  * Déduit automatiquement le canal de publication à partir du numéro SemVer.
@@ -33,6 +33,26 @@ export function getReleaseChannel(version: string): ReleaseChannel {
  * Classé de la version la plus récente à la plus ancienne.
  */
 export const APP_CHANGELOG: ChangelogEntry[] = [
+  {
+    version: '1.0.0-beta.2',
+    date: '2026-12-04',
+    channel: 'beta',
+    title: 'Bêta 2 — Mises à jour PWA fluides, SEO complet & Socle ArkhWorks',
+    changes: [
+      {
+        type: 'feat',
+        text: 'Cycle de vie PWA non intrusif (PwaUpdateManager en mode prompt) : notification de nouvelle version avec bouton Actualiser / Plus tard (snooze 24 h), notice post-mise à jour vers les Notes de Version et indicateur hors-ligne.',
+      },
+      {
+        type: 'feat',
+        text: 'SEO & partage social complets : robots.txt, sitemap.xml, URL canonique, balises OpenGraph/Twitter absolues et données structurées JSON-LD (WebApplication).',
+      },
+      {
+        type: 'feat',
+        text: 'Socle produit unifié : drapeaux fonctionnels centralisés (FEATURE_FLAGS pour GitHub Issues & Ko-fi), respect de prefers-reduced-motion et observabilité Vercel Speed Insights.',
+      },
+    ],
+  },
   {
     version: '1.0.0-beta.1',
     date: '2026-12-03',

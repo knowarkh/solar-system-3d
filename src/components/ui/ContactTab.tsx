@@ -4,6 +4,7 @@ import {
   Bug,
   CheckCircle2,
   Clock,
+  Coffee,
   ExternalLink,
   Loader2,
   Mail,
@@ -11,6 +12,7 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import { APP_VERSION } from '../../data/changelog';
+import { FEATURE_FLAGS } from '../../lib/featureFlags';
 import { useSolarStore } from '../../store/solarStore';
 
 type ContactTopic = 'feedback' | 'bug' | 'feature' | 'other';
@@ -294,31 +296,61 @@ export function ContactTab() {
         </div>
       </form>
 
-      {/* Canal 2 : GitHub Issues (public) */}
-      <a
-        href={GITHUB_ISSUES_URL}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="flex items-center justify-between gap-3 p-3 rounded-xl bg-slate-950/60 hover:bg-slate-800/80 border border-slate-800 hover:border-sky-500/40 transition-all group"
-      >
-        <div className="flex items-center gap-2.5 min-w-0">
-          <div className="p-2 rounded-lg bg-amber-500/15 text-amber-300 border border-amber-500/30 shrink-0">
-            <Bug size={15} />
+      {/* Canal 2 : GitHub Issues (piloté par FEATURE_FLAGS.publicRepoLinks) */}
+      {FEATURE_FLAGS.publicRepoLinks && (
+        <a
+          href={GITHUB_ISSUES_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="flex items-center justify-between gap-3 p-3 rounded-xl bg-slate-950/60 hover:bg-slate-800/80 border border-slate-800 hover:border-sky-500/40 transition-all group"
+        >
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="p-2 rounded-lg bg-amber-500/15 text-amber-300 border border-amber-500/30 shrink-0">
+              <Bug size={15} />
+            </div>
+            <div className="min-w-0">
+              <span className="text-xs font-semibold text-white block">
+                Signaler un bug ou proposer une idée
+              </span>
+              <span className="text-[11px] text-slate-400 block truncate">
+                Suivi public sur GitHub Issues (knowarkh/solar-system-3d)
+              </span>
+            </div>
           </div>
-          <div className="min-w-0">
-            <span className="text-xs font-semibold text-white block">
-              Signaler un bug ou proposer une idée
-            </span>
-            <span className="text-[11px] text-slate-400 block truncate">
-              Suivi public sur GitHub Issues (knowarkh/solar-system-3d)
-            </span>
+          <ExternalLink
+            size={14}
+            className="text-slate-500 group-hover:text-sky-300 shrink-0 transition-colors"
+          />
+        </a>
+      )}
+
+      {/* Soutien Ko-fi (masqué par défaut via FEATURE_FLAGS.kofiEnabled) */}
+      {FEATURE_FLAGS.kofiEnabled && FEATURE_FLAGS.kofiUrl.length > 0 && (
+        <a
+          href={FEATURE_FLAGS.kofiUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="flex items-center justify-between gap-3 p-3 rounded-xl bg-slate-950/60 hover:bg-slate-800/80 border border-slate-800 hover:border-rose-400/40 transition-all group"
+        >
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="p-2 rounded-lg bg-rose-500/15 text-rose-300 border border-rose-500/30 shrink-0">
+              <Coffee size={15} />
+            </div>
+            <div className="min-w-0">
+              <span className="text-xs font-semibold text-white block">
+                Soutenir le projet sur Ko-fi
+              </span>
+              <span className="text-[11px] text-slate-400 block truncate">
+                100 % gratuit et sans pub — un café aide à faire tourner les projets ArkhWorks
+              </span>
+            </div>
           </div>
-        </div>
-        <ExternalLink
-          size={14}
-          className="text-slate-500 group-hover:text-sky-300 shrink-0 transition-colors"
-        />
-      </a>
+          <ExternalLink
+            size={14}
+            className="text-slate-500 group-hover:text-rose-300 shrink-0 transition-colors"
+          />
+        </a>
+      )}
     </div>
   );
 }
