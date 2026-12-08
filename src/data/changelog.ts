@@ -15,7 +15,7 @@ export interface ChangelogEntry {
   changes: ChangelogItem[];
 }
 
-export const APP_VERSION = '1.0.0-beta.2';
+export const APP_VERSION = '1.0.0-beta.3';
 
 /**
  * Déduit automatiquement le canal de publication à partir du numéro SemVer.
@@ -33,6 +33,26 @@ export function getReleaseChannel(version: string): ReleaseChannel {
  * Classé de la version la plus récente à la plus ancienne.
  */
 export const APP_CHANGELOG: ChangelogEntry[] = [
+  {
+    version: '1.0.0-beta.3',
+    date: '2026-12-08',
+    channel: 'beta',
+    title: 'Bêta 3 — Audit scientifique 2026, Physique 3D & Aperçu de partage',
+    changes: [
+      {
+        type: 'fix',
+        text: 'Physique orbitale et rotation 3D : révolution antihoraire cohérente vue du pôle Nord écliptique (planètes, lunes, trajectoires et ceinture d’astéroïdes synchronisées) et correction de la double inversion sur la rotation rétrograde de Vénus et d’Uranus.',
+      },
+      {
+        type: 'fix',
+        text: 'Mise à jour scientifique (décembre 2026) : BepiColombo en orbite autour de Mercure, Artemis IV (2028) pour l’alunissage au pôle Sud, distances actualisées de Voyager 1 (> 1 jour-lumière) & Voyager 2, jour solaire de Mercure (176 j), Déimos, Encelade et glossaire astronomique.',
+      },
+      {
+        type: 'fix',
+        text: 'Aperçu de partage OpenGraph compact sans bordure blanche : suppression de l’icône arrondie transparente (icon-512.png) au profit de la vignette plein cadre apple-touch-icon.png et ajout de og:site_name.',
+      },
+    ],
+  },
   {
     version: '1.0.0-beta.2',
     date: '2026-12-04',
