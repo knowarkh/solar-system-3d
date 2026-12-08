@@ -15,7 +15,7 @@ export const SUN_DATA: CelestialBody = {
   color: '#FDB813',
   emissive: true,
   funFact: 'Le Soleil concentre à lui seul 99,86 % de la masse totale de tout le système solaire.',
-  atmosphericComposition: ['Hydrogène (73%)', 'Hélium (25%)', 'Oxygène, Carbone, Fer'],
+  atmosphericComposition: ['Hydrogène (73% en masse)', 'Hélium (25% en masse)', 'Oxygène, Carbone, Fer'],
   meanTemperatureC: 5500, // Surface
   earthComparison: {
     radiusRatio: 109.3,
@@ -38,8 +38,8 @@ export const PLANETS_DATA: CelestialBody[] = [
     rotationPeriodHours: 1407.6, // 58.6 jours
     axialTiltDeg: 0.034,
     color: '#A0A0A0',
-    funFact: 'Une année sur Mercure ne dure que 88 jours terrestres, mais une seule journée y dure presque 59 jours !',
-    atmosphericComposition: ['Oxygène (42%)', 'Sodium (29%)', 'Hydrogène (22%)'],
+    funFact: 'Une année sur Mercure ne dure que 88 jours terrestres, mais un tour sur elle-même prend 59 jours — et un jour solaire complet (d\'un lever de Soleil au suivant) y dure 176 jours, soit deux années mercuriennes !',
+    atmosphericComposition: ['Exosphère ténue : O₂ (42%)', 'Sodium (29%)', 'Hydrogène (22%)'],
     meanTemperatureC: 167,
     earthComparison: {
       radiusRatio: 0.38,
@@ -156,7 +156,7 @@ export const PLANETS_DATA: CelestialBody[] = [
         orbitalPeriodDays: 1.26,
         color: '#A8A29E',
         meanTemperatureC: -40,
-        funFact: 'Avec seulement 12 km de diamètre, Déimos est l\'une des plus petites lunes connues du système solaire.',
+        funFact: 'Avec seulement 12 km de diamètre, Déimos est la plus petite lune des planètes telluriques (et l\'un des plus petits satellites majeurs du système solaire).',
         surfaceComposition: ['Roche carbonée', 'Silicates'],
       },
     ],
@@ -275,7 +275,7 @@ export const PLANETS_DATA: CelestialBody[] = [
         color: '#F8FAFC',
         meanTemperatureC: -198,
         funFact: 'Encelade projette des geysers de vapeur d\'eau dans l\'espace qui alimentent l\'anneau E de Saturne.',
-        surfaceComposition: ['Glace d\'eau pure', 'Océan souterrain'],
+        surfaceComposition: ['Glace d\'eau pure', 'Sels et composés organiques'],
       },
       {
         id: 'titan',

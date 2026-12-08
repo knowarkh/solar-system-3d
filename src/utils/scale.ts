@@ -10,7 +10,8 @@ import type { ScaleMode } from '../types/solar';
  * - Les planètes rocheuses restent facilement sélectionnables au toucher (rayon min ~1.0 unité).
  * 
  * En mode proportions réelles :
- * - Les rayons respectent strictement le ratio astronomique (Jupiter ~11x Terre, Mercure ~0.38x Terre).
+ * - Les rayons planétaires respectent strictement le ratio astronomique entre eux (Jupiter ~11× Terre, Mercure ~0,38× Terre),
+ *   tandis que le Soleil reste compressé (22 unités) pour ne pas masquer les planètes telluriques.
  */
 export function getVisualRadius(radiusKm: number, isSun: boolean, mode: ScaleMode): number {
   if (isSun) {
@@ -39,7 +40,7 @@ export function getVisualRadius(radiusKm: number, isSun: boolean, mode: ScaleMod
  *   y compris entre Jupiter, les anneaux de Saturne (2.3× R) et les lunes majeures.
  * 
  * En mode proportions réelles :
- * - Les distances respectent rigoureusement les rapports de demi-grands axes astronomiques.
+ * - Les distances suivent une échelle linéaire en UA (1 UA = 35 unités), décalée hors du rayon solaire pour la lisibilité WebGL.
  */
 export function getVisualOrbitDistance(distanceMillionKm: number, mode: ScaleMode): number {
   if (distanceMillionKm === 0) return 0; // Le Soleil est à l'origine (0, 0, 0)

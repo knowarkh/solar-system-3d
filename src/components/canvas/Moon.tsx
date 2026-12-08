@@ -61,7 +61,7 @@ export function Moon({
       moonGroupRef.current.position.set(
         Math.cos(angleRef.current) * orbitRadius,
         0,
-        Math.sin(angleRef.current) * orbitRadius
+        -Math.sin(angleRef.current) * orbitRadius
       );
       registerCelestialBody(moon.id, moonGroupRef.current);
     }
@@ -81,7 +81,7 @@ export function Moon({
     }
 
     const x = Math.cos(angleRef.current) * orbitRadius;
-    const z = Math.sin(angleRef.current) * orbitRadius;
+    const z = -Math.sin(angleRef.current) * orbitRadius;
     moonGroupRef.current.position.set(x, 0, z);
   }, -3);
 

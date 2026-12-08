@@ -56,7 +56,7 @@ export function Planet({ planet }: PlanetProps) {
       planetGroupRef.current.position.set(
         Math.cos(angleRef.current) * orbitDistance,
         0,
-        Math.sin(angleRef.current) * orbitDistance
+        -Math.sin(angleRef.current) * orbitDistance
       );
       registerCelestialBody(planet.id, planetGroupRef.current);
     }
@@ -68,24 +68,28 @@ export function Planet({ planet }: PlanetProps) {
   useFrame((_, delta) => {
     if (!planetGroupRef.current) return;
 
-    // 1. Révolution orbitale trigonométrique (autour du Soleil dans le plan X-Z)
+    // 1. Révolution orbitale trigonométrique antihoraire (vue du pôle Nord écliptique +Y)
     if (!isPaused) {
       const orbSpeed = calculateOrbitalSpeed(planet.orbitalPeriodDays, timeSpeed);
       angleRef.current += delta * orbSpeed;
 
       const x = Math.cos(angleRef.current) * orbitDistance;
-      const z = Math.sin(angleRef.current) * orbitDistance;
+      const z = -Math.sin(angleRef.current) * orbitDistance;
       planetGroupRef.current.position.set(x, 0, z);
 
-      // 2. Rotation propre sur l'axe polaire
+      // 2. Rotation propre sur l'axe polaire (convention UAI : une obliquité > 90° encode déjà le sens rétrograde)
       if (meshRef.current) {
-        const rotSpeed = calculateRotationSpeed(planet.rotationPeriodHours, timeSpeed);
+        const effectiveRotationHours =
+          planet.axialTiltDeg > 90
+            ? Math.abs(planet.rotationPeriodHours)
+            : planet.rotationPeriodHours;
+        const rotSpeed = calculateRotationSpeed(effectiveRotationHours, timeSpeed);
         meshRef.current.rotation.y += delta * rotSpeed;
       }
     } else {
       // Maintenir la position même en pause si le mode d'échelle a changé
       const x = Math.cos(angleRef.current) * orbitDistance;
-      const z = Math.sin(angleRef.current) * orbitDistance;
+      const z = -Math.sin(angleRef.current) * orbitDistance;
       planetGroupRef.current.position.set(x, 0, z);
     }
   }, -3);

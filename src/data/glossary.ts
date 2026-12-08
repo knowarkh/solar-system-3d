@@ -23,14 +23,14 @@ export const GLOSSARY_ENTRIES: GlossaryEntry[] = [
     shortLabel: 'lumière',
     definition:
       'Durée que met la lumière (à 300 000 km/s) pour parcourir une distance. Dans le système solaire on parle en minutes ou heures-lumière ; 1 année-lumière vaut 9 461 milliards de km (63 241 UA).',
-    example: 'La lumière du Soleil met 8 min 19 s à atteindre la Terre, et près de 23 h pour rejoindre Voyager 1.',
+    example: 'La lumière du Soleil met 8 min 19 s à atteindre la Terre, et plus de 24 h (1 jour-lumière) pour rejoindre Voyager 1.',
   },
   {
     id: 'l2',
     term: 'Point de Lagrange L2',
     shortLabel: 'L2',
     definition:
-      'Zone d\'équilibre gravitationnel située à 1,5 million de km derrière la Terre, à l\'opposé du Soleil. Un télescope y reste protégé du rayonnement solaire tout en accompagnant la Terre.',
+      'Zone d\'équilibre gravitationnel située à 1,5 million de km derrière la Terre, à l\'opposé du Soleil. En orbite de halo autour de L2, le Soleil, la Terre et la Lune restent tous du même côté, permettant au bouclier thermique d\'un télescope de bloquer leur chaleur.',
     example: 'C\'est le poste d\'observation du télescope James Webb (JWST).',
   },
   {
@@ -62,7 +62,7 @@ export const GLOSSARY_ENTRIES: GlossaryEntry[] = [
     shortLabel: 'g',
     definition:
       'Accélération de la pesanteur à la surface d\'un astre, exprimée par rapport à la Terre (1 g = 9,81 m/s²).',
-    example: 'Sur Mars (0,38 g), une personne de 70 kg ne « pèserait » que 26,6 kg.',
+    example: 'Sur Mars (0,38 g), une personne de 70 kg garde sa masse de 70 kg, mais subit un poids ressenti équivalent à 26,6 kg sur Terre (261 N au lieu de 687 N).',
   },
   {
     id: 'telluric-giant',

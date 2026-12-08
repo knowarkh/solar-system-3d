@@ -49,7 +49,7 @@ export function projectWaypointToVector3(
   const planarR = r * Math.cos(inc);
   const x = Math.cos(theta) * planarR;
   const y = Math.sin(inc) * r;
-  const z = Math.sin(theta) * planarR;
+  const z = -Math.sin(theta) * planarR;
 
   return new THREE.Vector3(x, y, z);
 }

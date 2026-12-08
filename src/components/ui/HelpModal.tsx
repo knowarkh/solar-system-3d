@@ -214,7 +214,8 @@ export function HelpModal() {
                   <p className="text-[11px] text-slate-400 leading-relaxed">
                     Basculable depuis l'en-tête : l'échelle <strong>Ergonomique</strong> rend toutes
                     les planètes visibles au toucher ; l'échelle <strong>Réelle</strong> illustre le
-                    vertige du vide intersidéral authentique.
+                    vertige du vide interplanétaire (distances linéaires et tailles planétaires
+                    proportionnelles, avec Soleil compressé pour rester visible).
                   </p>
                 </div>
               </div>

@@ -21,8 +21,8 @@ export const MISSIONS_DATA: SpaceMission[] = [
     primaryTargetLabel: 'Espace interstellaire',
     color: '#F59E0B',
     currentProgressT: 1.0,
-    distanceLabel: '~165 UA (24,7 Mds km)',
-    lightTimeLabel: '≈ 22 h 50-lumière (~1 j-lumière)',
+    distanceLabel: '~173 UA (25,9 Mds km)',
+    lightTimeLabel: '≈ 24 h 02-lumière (> 1 j-lumière)',
     waypoints: [
       {
         targetName: 'Terre (Lancement)',
@@ -59,14 +59,14 @@ export const MISSIONS_DATA: SpaceMission[] = [
       {
         targetName: 'Milieu interstellaire',
         date: 'Aujourd\'hui',
-        distanceAU: 165,
+        distanceAU: 173,
         angleDeg: 222,
         inclinationDeg: 35,
-        eventDescription: 'Objet fabriqué par l\'Homme le plus éloigné de la Terre',
+        eventDescription: 'Objet fabriqué par l\'Homme le plus éloigné de la Terre (cap de 1 jour-lumière franchi en nov. 2026)',
       },
     ],
     summary:
-      'Lancée en 1977 pour étudier Jupiter et Saturne, Voyager 1 a pris le célèbre cliché « Pale Blue Dot » avant de devenir le premier engin humain à quitter l\'héliosphère.',
+      'Lancée en 1977 pour étudier Jupiter et Saturne, Voyager 1 a pris le célèbre cliché « Pale Blue Dot » avant de quitter l\'héliosphère ; toujours active aujourd\'hui, elle communique à plus d\'un jour-lumière.',
     keyDiscovery: 'Volcanisme actif sur Io, atmosphère dense de Titan et entrée dans le milieu interstellaire (2012).',
   },
   {
@@ -81,8 +81,8 @@ export const MISSIONS_DATA: SpaceMission[] = [
     primaryTargetLabel: 'Grand Tour (Uranus & Neptune)',
     color: '#38BDF8',
     currentProgressT: 1.0,
-    distanceLabel: '~138 UA (20,6 Mds km)',
-    lightTimeLabel: '≈ 19 h 07-lumière',
+    distanceLabel: '~145 UA (21,7 Mds km)',
+    lightTimeLabel: '≈ 20 h 08-lumière',
     waypoints: [
       {
         targetName: 'Terre (Lancement)',
@@ -127,14 +127,14 @@ export const MISSIONS_DATA: SpaceMission[] = [
       {
         targetName: 'Espace interstellaire Sud',
         date: 'Aujourd\'hui',
-        distanceAU: 138,
+        distanceAU: 145,
         angleDeg: 300,
         inclinationDeg: -48,
         eventDescription: 'Sortie de l\'héliosphère confirmée en novembre 2018',
       },
     ],
     summary:
-      'Seule sonde spatiale de l\'histoire à avoir survolé les quatre géantes du système solaire externe grâce à un alignement planétaire exceptionnel.',
+      'Seule sonde spatiale de l\'histoire à avoir survolé les quatre géantes du système solaire externe grâce à un alignement planétaire exceptionnel ; elle reste toujours active dans le milieu interstellaire.',
     keyDiscovery: 'Geysers d\'azote sur Triton, champ magnétique incliné d\'Uranus et vents supersoniques de Neptune.',
   },
   {
@@ -151,7 +151,7 @@ export const MISSIONS_DATA: SpaceMission[] = [
     color: '#EAB308',
     currentProgressT: 1.0,
     distanceLabel: '9,58 UA (Orbite de Saturne)',
-    lightTimeLabel: '≈ 1 h 20-lumière',
+    lightTimeLabel: '≈ 1 h 20-lumière du Soleil',
     waypoints: [
       {
         targetName: 'Terre (Lancement)',
@@ -224,9 +224,9 @@ export const MISSIONS_DATA: SpaceMission[] = [
     primaryTarget: 'mercury',
     primaryTargetLabel: 'Mercure',
     color: '#2DD4BF',
-    currentProgressT: 0.86,
-    distanceLabel: '0,39 UA (Approche Mercure)',
-    lightTimeLabel: '≈ 3 min 15 s-lumière',
+    currentProgressT: 1.0,
+    distanceLabel: '0,39 UA (En orbite de Mercure)',
+    lightTimeLabel: '≈ 3 min 15 s-lumière du Soleil',
     waypoints: [
       {
         targetName: 'Terre (Lancement)',
@@ -254,15 +254,15 @@ export const MISSIONS_DATA: SpaceMission[] = [
       },
       {
         targetName: 'Mise en orbite Mercure',
-        date: 'Fin 2026',
+        date: '21 nov. 2026',
         distanceAU: 0.39,
         angleDeg: 320,
         inclinationDeg: 5,
-        eventDescription: 'Séparation des deux orbiteurs MPO (ESA) et Mio (JAXA)',
+        eventDescription: 'Capture orbitale réussie autour de Mercure ; séparation de MPO (ESA) et Mio (JAXA) en décembre 2026',
       },
     ],
     summary:
-      'Mission conjointe euro-japonaise composée de deux orbiteurs voyageant en spirale vers le Soleil pour étudier la magnétosphère et le noyau géant de Mercure.',
+      'Mission conjointe euro-japonaise composée de deux orbiteurs en orbite autour de Mercure depuis novembre 2026 pour étudier sa magnétosphère et son noyau géant.',
     keyDiscovery: 'Premières images haute résolution des cratères polaires glacés de Mercure lors des survols rasants.',
   },
   {
@@ -278,7 +278,7 @@ export const MISSIONS_DATA: SpaceMission[] = [
     color: '#FB7185',
     currentProgressT: 1.0,
     distanceLabel: '1,52 UA (Surface de Mars)',
-    lightTimeLabel: '≈ 12 min 40 s-lumière',
+    lightTimeLabel: '≈ 12 min 40 s-lumière du Soleil',
     waypoints: [],
     summary:
       'Astromobile nucléaire explorant l\'ancien delta fluvial du cratère Jezero à la recherche de biosignatures anciennes et préparant le retour d\'échantillons.',
@@ -289,10 +289,10 @@ export const MISSIONS_DATA: SpaceMission[] = [
   // 3. MISSIONS À VENIR (Tracés prévisionnels en pointillés)
   // =========================================================================
   {
-    id: 'artemis-3',
-    name: 'Artemis III',
+    id: 'artemis-4',
+    name: 'Artemis IV',
     agency: 'NASA / ESA',
-    launchYear: 2027,
+    launchYear: 2028,
     status: 'future',
     type: 'crewed',
     anchorMode: 'lunar_transit',
@@ -304,7 +304,7 @@ export const MISSIONS_DATA: SpaceMission[] = [
     lightTimeLabel: '1,3 s-lumière de la Terre',
     waypoints: [],
     summary:
-      'Première mission habitée à se poser sur la Lune depuis Apollo 17 (1972), ciblant les cratères perpétuellement ombragés du pôle Sud riches en glace d\'eau.',
+      'Première mission habitée à se poser au pôle Sud de la Lune depuis Apollo 17 (1972) — après le vol de démonstration d\'amarrage en orbite terrestre d\'Artemis III — ciblant les cratères riches en glace d\'eau.',
     keyDiscovery: 'Objectif : valider l\'architecture d\'exploration lunaire durable avant les futures missions habitées vers Mars.',
   },
   {
@@ -320,7 +320,7 @@ export const MISSIONS_DATA: SpaceMission[] = [
     color: '#34D399',
     currentProgressT: 0.42,
     distanceLabel: '9,58 UA (Arrivée prévue 2034)',
-    lightTimeLabel: '≈ 1 h 20-lumière',
+    lightTimeLabel: '≈ 1 h 20-lumière du Soleil',
     waypoints: [
       {
         targetName: 'Terre (Fenêtre de tir)',
