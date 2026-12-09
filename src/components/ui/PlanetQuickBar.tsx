@@ -27,8 +27,11 @@ const ALL_BODIES = [SUN_DATA, ...PLANETS_DATA];
 
 export function PlanetQuickBar() {
   const selectedPlanetId = useSolarStore((state) => state.selectedPlanetId);
+  const selectedMissionId = useSolarStore((state) => state.selectedMissionId);
   const setSelectedPlanetId = useSolarStore((state) => state.setSelectedPlanetId);
   const setSelectedMissionId = useSolarStore((state) => state.setSelectedMissionId);
+  const isCameraPanned = useSolarStore((state) => state.isCameraPanned);
+  const requestRecenter = useSolarStore((state) => state.requestRecenter);
   const sheetSnap = useSolarStore((state) => state.sheetSnap);
   const setSheetSnap = useSolarStore((state) => state.setSheetSnap);
   const dockTab = useSolarStore((state) => state.dockTab);
@@ -122,6 +125,10 @@ export function PlanetQuickBar() {
           setHudHidden(false);
           return;
         }
+        if (!selectedPlanetId && !selectedMissionId && isCameraPanned) {
+          requestRecenter();
+          return;
+        }
         setSelectedPlanetId(null);
         setSelectedMissionId(null);
       } else if (e.code === 'Space') {
@@ -143,6 +150,10 @@ export function PlanetQuickBar() {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [
     activeIndex,
+    selectedPlanetId,
+    selectedMissionId,
+    isCameraPanned,
+    requestRecenter,
     showHelpModal,
     isHudHidden,
     setSelectedPlanetId,
@@ -626,7 +637,14 @@ export function PlanetQuickBar() {
               if (el) buttonRefs.current.set('global-view', el);
               else buttonRefs.current.delete('global-view');
             }}
-            onClick={() => setSelectedPlanetId(null)}
+            onClick={() => {
+              if (!selectedPlanetId && !selectedMissionId && isCameraPanned) {
+                requestRecenter();
+                return;
+              }
+              setSelectedPlanetId(null);
+              setSelectedMissionId(null);
+            }}
             className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all cursor-pointer shrink-0 ${
               selectedPlanetId === null
                 ? 'bg-sky-500/25 text-sky-300 border border-sky-400/50 shadow-sm shadow-sky-500/20'

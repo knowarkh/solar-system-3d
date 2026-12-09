@@ -1,8 +1,10 @@
 // src/components/ui/GestureHint.tsx
 import { useState, useEffect } from 'react';
 import { Sparkles, X, Move, ZoomIn, Hand } from 'lucide-react';
+import { useSolarStore } from '../../store/solarStore';
 
 export function GestureHint() {
+  const isCameraPanned = useSolarStore((state) => state.isCameraPanned);
   const [isVisible, setIsVisible] = useState(true);
   const [isFadingOut, setIsFadingOut] = useState(false);
 
@@ -28,7 +30,7 @@ export function GestureHint() {
     setTimeout(() => setIsVisible(false), 300);
   };
 
-  if (!isVisible) return null;
+  if (!isVisible || isCameraPanned) return null;
 
   return (
     <div

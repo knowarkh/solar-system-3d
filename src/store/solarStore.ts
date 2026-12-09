@@ -52,6 +52,12 @@ interface SolarStore {
   toggleHudHidden: () => void;
   setHudHidden: (hidden: boolean) => void;
 
+  // Déplacement latéral (pan) en vue globale & recentrage vers le Soleil
+  isCameraPanned: boolean;
+  setCameraPanned: (panned: boolean) => void;
+  recenterVersion: number;
+  requestRecenter: () => void;
+
   // Micro-toast éphémère de confirmation (changement d'échelle, orbites, pause, immersion)
   toastMessage: string | null;
   toastId: number;
@@ -82,6 +88,7 @@ export const useSolarStore = create<SolarStore>((set) => ({
       // Désélectionner la mission active si l'utilisateur cible une planète/lune
       selectedMissionId: id !== null ? null : state.selectedMissionId,
       dockTab: id !== null ? 'planets' : state.dockTab,
+      isCameraPanned: id !== null ? false : state.isCameraPanned,
       // Réinitialiser le tiroir si fermeture ; sinon éviter de rester bloqué en plein écran
       sheetSnap: id === null ? 'pill' : state.sheetSnap === 'full' ? 'half' : state.sheetSnap,
     })),
@@ -135,6 +142,7 @@ export const useSolarStore = create<SolarStore>((set) => ({
       selectedPlanetId: id !== null ? null : state.selectedPlanetId,
       showMissions: id !== null ? true : state.showMissions,
       dockTab: id !== null ? 'missions' : state.dockTab,
+      isCameraPanned: id !== null ? false : state.isCameraPanned,
       sheetSnap: id === null ? 'pill' : state.sheetSnap === 'full' ? 'half' : state.sheetSnap,
     })),
 
@@ -146,8 +154,8 @@ export const useSolarStore = create<SolarStore>((set) => ({
         scaleMode: nextMode,
         toastMessage:
           nextMode === 'logarithmic'
-            ? 'Échelle ergonomique (planètes visibles)'
-            : 'Échelle réelle (proportions astronomiques)',
+            ? 'Échelle ergonomique (planètes visibles, orbites planes)'
+            : 'Échelle réelle (proportions & inclinaisons orbitales)',
         toastId: state.toastId + 1,
       };
     }),
@@ -180,6 +188,15 @@ export const useSolarStore = create<SolarStore>((set) => ({
       toastId: state.toastId + 1,
     })),
   setHudHidden: (hidden) => set({ isHudHidden: hidden }),
+
+  isCameraPanned: false,
+  setCameraPanned: (panned) => set({ isCameraPanned: panned }),
+  recenterVersion: 0,
+  requestRecenter: () =>
+    set((state) => ({
+      recenterVersion: state.recenterVersion + 1,
+      isCameraPanned: false,
+    })),
 
   toastMessage: null,
   toastId: 0,

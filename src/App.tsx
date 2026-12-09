@@ -1,5 +1,5 @@
 // src/App.tsx
-import { Eye, Orbit, Rocket } from 'lucide-react';
+import { Eye, LocateFixed, Orbit, Rocket } from 'lucide-react';
 import { SolarCanvas } from './components/canvas/SolarCanvas';
 import { Header } from './components/ui/Header';
 import { TimeControls } from './components/ui/TimeControls';
@@ -17,6 +17,12 @@ export default function App() {
   const showMissions = useSolarStore((state) => state.showMissions);
   const dockTab = useSolarStore((state) => state.dockTab);
   const setDockTab = useSolarStore((state) => state.setDockTab);
+  const selectedPlanetId = useSolarStore((state) => state.selectedPlanetId);
+  const selectedMissionId = useSolarStore((state) => state.selectedMissionId);
+  const isCameraPanned = useSolarStore((state) => state.isCameraPanned);
+  const requestRecenter = useSolarStore((state) => state.requestRecenter);
+
+  const showRecenterButton = isCameraPanned && !selectedPlanetId && !selectedMissionId;
 
   return (
     <main className="relative w-dvw h-dvh overflow-hidden bg-slate-950">
@@ -35,6 +41,22 @@ export default function App() {
 
         {/* Indication gestuelle fantôme au premier chargement */}
         <GestureHint />
+
+        {/* Bouton discret de recentrage lorsque l'utilisateur s'est déplacé latéralement en vue globale */}
+        {showRecenterButton && (
+          <button
+            onClick={requestRecenter}
+            title="Recentrer la caméra sur le Soleil (Échap)"
+            aria-label="Recentrer la caméra sur le Soleil"
+            className="absolute top-14 sm:top-20 left-1/2 -translate-x-1/2 z-20 flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-900/90 hover:bg-slate-800 text-sky-200 hover:text-white border border-sky-400/50 backdrop-blur-xl shadow-lg shadow-sky-500/15 transition-all cursor-pointer select-none pointer-events-auto"
+          >
+            <LocateFixed size={14} className="text-sky-400" />
+            <span>Recentrer</span>
+            <kbd className="hidden sm:inline px-1.5 py-0.5 rounded bg-slate-800 text-sky-300 border border-slate-700 text-[10px] font-mono">
+              Échap
+            </kbd>
+          </button>
+        )}
 
         {/* Espace central libre laissant passer 100% des interactions tactiles vers la 3D */}
         <div className="flex-1 pointer-events-none" />
