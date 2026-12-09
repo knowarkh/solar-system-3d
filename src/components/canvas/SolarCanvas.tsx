@@ -62,6 +62,8 @@ export function SolarCanvas() {
               <OrbitLine
                 key={`orbit-${planet.id}`}
                 distance={distance}
+                inclinationDeg={scaleMode === 'real' ? planet.orbitalInclinationDeg : 0}
+                ascendingNodeDeg={scaleMode === 'real' ? planet.ascendingNodeDeg : 0}
                 lineWidth={1.0}
                 opacity={0.2}
               />

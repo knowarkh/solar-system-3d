@@ -9,6 +9,7 @@ import {
   getVisualOrbitDistance,
   calculateOrbitalSpeed,
   calculateRotationSpeed,
+  setOrbitalPosition,
 } from '../../utils/scale';
 import { useSolarStore } from '../../store/solarStore';
 import { registerCelestialBody, unregisterCelestialBody } from '../../utils/celestialRegistry';
@@ -50,20 +51,24 @@ export function Planet({ planet }: PlanetProps) {
   const hitboxRadius = Math.max(radius * 1.8, scaleMode === 'logarithmic' ? 3.2 : 1.8);
   const orbitDistance = getVisualOrbitDistance(planet.orbitDistanceMillionKm, scaleMode);
   const axialTiltRad = (planet.axialTiltDeg * Math.PI) / 180;
+  const inclinationRad = scaleMode === 'real' ? (planet.orbitalInclinationDeg * Math.PI) / 180 : 0;
+  const ascendingNodeRad = scaleMode === 'real' ? (planet.ascendingNodeDeg * Math.PI) / 180 : 0;
 
   useEffect(() => {
     if (planetGroupRef.current) {
-      planetGroupRef.current.position.set(
-        Math.cos(angleRef.current) * orbitDistance,
-        0,
-        -Math.sin(angleRef.current) * orbitDistance
+      setOrbitalPosition(
+        orbitDistance,
+        angleRef.current,
+        inclinationRad,
+        ascendingNodeRad,
+        planetGroupRef.current.position
       );
       registerCelestialBody(planet.id, planetGroupRef.current);
     }
     return () => {
       unregisterCelestialBody(planet.id);
     };
-  }, [planet.id, orbitDistance]);
+  }, [planet.id, orbitDistance, inclinationRad, ascendingNodeRad]);
 
   useFrame((_, delta) => {
     if (!planetGroupRef.current) return;
@@ -73,9 +78,13 @@ export function Planet({ planet }: PlanetProps) {
       const orbSpeed = calculateOrbitalSpeed(planet.orbitalPeriodDays, timeSpeed);
       angleRef.current += delta * orbSpeed;
 
-      const x = Math.cos(angleRef.current) * orbitDistance;
-      const z = -Math.sin(angleRef.current) * orbitDistance;
-      planetGroupRef.current.position.set(x, 0, z);
+      setOrbitalPosition(
+        orbitDistance,
+        angleRef.current,
+        inclinationRad,
+        ascendingNodeRad,
+        planetGroupRef.current.position
+      );
 
       // 2. Rotation propre sur l'axe polaire (convention UAI : une obliquité > 90° encode déjà le sens rétrograde)
       if (meshRef.current) {
@@ -88,9 +97,13 @@ export function Planet({ planet }: PlanetProps) {
       }
     } else {
       // Maintenir la position même en pause si le mode d'échelle a changé
-      const x = Math.cos(angleRef.current) * orbitDistance;
-      const z = -Math.sin(angleRef.current) * orbitDistance;
-      planetGroupRef.current.position.set(x, 0, z);
+      setOrbitalPosition(
+        orbitDistance,
+        angleRef.current,
+        inclinationRad,
+        ascendingNodeRad,
+        planetGroupRef.current.position
+      );
     }
   }, -3);
 

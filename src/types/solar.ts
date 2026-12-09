@@ -38,6 +38,8 @@ export interface CelestialBody {
   orbitalPeriodDays: number;   // Période de révolution en jours terrestres
   rotationPeriodHours: number; // Période de rotation propre en heures (négatif si rétrograde)
   axialTiltDeg: number;        // Inclinaison de l'axe de rotation en degrés
+  orbitalInclinationDeg: number; // Inclinaison orbitale par rapport au plan de l'écliptique (degrés, Terre = 0°)
+  ascendingNodeDeg: number;      // Longitude du nœud ascendant Ω (degrés)
   
   // Rendu visuel & couleur de fallback
   color: string;               // Couleur signature

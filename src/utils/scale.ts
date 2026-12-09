@@ -134,3 +134,44 @@ export function calculateMoonOrbitalSpeed(
   const angularVelocity = (2 * Math.PI) / (Math.pow(absDays, 0.45) * 14);
   return direction * angularVelocity * Math.min(globalTimeSpeed, 10);
 }
+
+/**
+ * Calcule la position 3D (x, y, z) d'un corps sur son orbite (zéro allocation en boucle useFrame).
+ *
+ * Convention Three.js : plan X-Z = plan de l'écliptique (Terre = 0°), +Y = pôle Nord écliptique.
+ * L'argument de latitude u = angleRad - ascendingNodeRad garantit qu'en basculant entre
+ * inclinaison nulle (Ergonomique) et inclinaison réelle (Réelle), l'astre conserve exactement
+ * la même longitude écliptique sans aucun saut azimutal.
+ */
+export function setOrbitalPosition(
+  distance: number,
+  angleRad: number,
+  inclinationRad: number,
+  ascendingNodeRad: number,
+  target: { set: (x: number, y: number, z: number) => unknown }
+): void {
+  if (inclinationRad === 0) {
+    target.set(Math.cos(angleRad) * distance, 0, -Math.sin(angleRad) * distance);
+    return;
+  }
+
+  const u = angleRad - ascendingNodeRad;
+  const cosU = Math.cos(u);
+  const sinU = Math.sin(u);
+  const cosI = Math.cos(inclinationRad);
+  const sinI = Math.sin(inclinationRad);
+  const cosO = Math.cos(ascendingNodeRad);
+  const sinO = Math.sin(ascendingNodeRad);
+
+  // 1. Inclinaison du plan orbital autour de la ligne des nœuds
+  const x1 = cosU * distance;
+  const y1 = sinU * sinI * distance;
+  const z1 = -sinU * cosI * distance;
+
+  // 2. Rotation autour de +Y par la longitude du nœud ascendant Ω
+  const x = x1 * cosO + z1 * sinO;
+  const y = y1;
+  const z = -x1 * sinO + z1 * cosO;
+
+  target.set(x, y, z);
+}
