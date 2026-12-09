@@ -129,13 +129,21 @@ export function HelpModal() {
                 <h3 className="text-xs font-mono uppercase tracking-wider text-sky-400 flex items-center gap-1.5">
                   <Hand size={14} /> Navigation Tactile (Smartphone / Tablette)
                 </h3>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
                   <div className="bg-slate-950/60 p-2.5 rounded-xl border border-slate-800 flex flex-col gap-1">
                     <span className="font-semibold text-slate-200 flex items-center gap-1">
-                      <Move size={12} className="text-sky-400" /> Glisser
+                      <Move size={12} className="text-sky-400" /> Glisser (1 doigt)
                     </span>
                     <span className="text-slate-400 text-[11px]">
-                      Pivoter autour de l'astre ciblé
+                      Pivoter autour du système ou de l'astre ciblé
+                    </span>
+                  </div>
+                  <div className="bg-slate-950/60 p-2.5 rounded-xl border border-slate-800 flex flex-col gap-1">
+                    <span className="font-semibold text-slate-200 flex items-center gap-1">
+                      <Move size={12} className="text-sky-400" /> Glisser (2 doigts)
+                    </span>
+                    <span className="text-slate-400 text-[11px]">
+                      Déplacer latéralement en vue globale
                     </span>
                   </div>
                   <div className="bg-slate-950/60 p-2.5 rounded-xl border border-slate-800 flex flex-col gap-1">
@@ -157,12 +165,26 @@ export function HelpModal() {
                 </div>
               </div>
 
-              {/* 2. Raccourcis Clavier */}
+              {/* 2. Raccourcis Clavier & Souris */}
               <div className="flex flex-col gap-2">
                 <h3 className="text-xs font-mono uppercase tracking-wider text-amber-400 flex items-center gap-1.5">
-                  <Keyboard size={14} /> Raccourcis Clavier (Desktop / Chromebook)
+                  <Keyboard size={14} /> Souris & Clavier (Desktop / Chromebook)
                 </h3>
                 <div className="grid grid-cols-2 gap-2 text-xs font-mono">
+                  <div className="col-span-2 bg-slate-950/60 p-2.5 rounded-xl border border-slate-800 flex items-center justify-between gap-2">
+                    <span className="text-slate-400">Déplacement latéral (vue globale)</span>
+                    <span className="flex items-center gap-1 shrink-0">
+                      <kbd className="px-1.5 py-0.5 rounded bg-slate-800 text-sky-300 border border-slate-700 text-[11px]">
+                        Clic droit
+                      </kbd>
+                      <kbd className="px-1.5 py-0.5 rounded bg-slate-800 text-sky-300 border border-slate-700 text-[11px]">
+                        Maj+Glisser
+                      </kbd>
+                      <kbd className="px-1.5 py-0.5 rounded bg-slate-800 text-sky-300 border border-slate-700 text-[11px]">
+                        ZQSD
+                      </kbd>
+                    </span>
+                  </div>
                   <div className="bg-slate-950/60 p-2.5 rounded-xl border border-slate-800 flex items-center justify-between">
                     <span className="text-slate-400">Pause / Lecture</span>
                     <kbd className="px-2 py-0.5 rounded bg-slate-800 text-sky-300 border border-slate-700 text-[11px]">
@@ -170,7 +192,7 @@ export function HelpModal() {
                     </kbd>
                   </div>
                   <div className="bg-slate-950/60 p-2.5 rounded-xl border border-slate-800 flex items-center justify-between">
-                    <span className="text-slate-400">Vue globale</span>
+                    <span className="text-slate-400">Vue globale / Recentrer</span>
                     <kbd className="px-2 py-0.5 rounded bg-slate-800 text-sky-300 border border-slate-700 text-[11px]">
                       Échap
                     </kbd>
@@ -212,10 +234,12 @@ export function HelpModal() {
                 <div className="flex flex-col gap-0.5 text-slate-300">
                   <span className="font-semibold text-white">Double Système d'Échelles :</span>
                   <p className="text-[11px] text-slate-400 leading-relaxed">
-                    Basculable depuis l'en-tête : l'échelle <strong>Ergonomique</strong> rend toutes
-                    les planètes visibles au toucher ; l'échelle <strong>Réelle</strong> illustre le
-                    vertige du vide interplanétaire (distances linéaires et tailles planétaires
-                    proportionnelles, avec Soleil compressé pour rester visible).
+                    Basculable depuis l'en-tête : l'échelle <strong>Ergonomique</strong> place les
+                    orbites dans un plan plat et rend toutes les planètes visibles au toucher ;
+                    l'échelle <strong>Réelle</strong> applique les distances linéaires, les tailles
+                    planétaires proportionnelles (Soleil compressé) ainsi que les{' '}
+                    <strong>vraies inclinaisons orbitales</strong> par rapport au plan de
+                    l'écliptique (ex. Mercure 7°, Vénus 3,4°).
                   </p>
                 </div>
               </div>

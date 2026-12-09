@@ -177,3 +177,14 @@ Sur mobile, la barre de navigation inférieure offre une ergonomie à une seule 
    - En appliquant `Planet.useFrame(..., -3)` ➔ `FocusController.useFrame(..., -2)` ➔ `CameraControls(-1)`, la chaîne de dépendance mathématique est synchronisée à la milliseconde près dans la même trame.
 3. **Neutralisation de `onPointerMissed` :** Cliquer sur le vide spatial pour faire pivoter la caméra autour d'une planète ne doit jamais déclencher une désélection accidentelle de l'astre. La désélection est déléguée aux boutons explicites de l'UI.
 4. **Désactivation de `dollyToCursor` :** Sur un astre en mouvement, zoomer vers le curseur déplace la cible hors du centre de la planète. `dollyToCursor: false` garantit que le zoom s'opère toujours rigoureusement vers le barycentre du corps céleste.
+
+---
+
+## 7. Déplacement Latéral (Pan / Truck) en Vue Globale & Bouton « Recentrer »
+Initialement, `FocusController.useFrame` appelait `moveTo(0, 0, 0, false)` à chaque frame même sans astre sélectionné, annulant tout pan utilisateur.
+
+**Architecture hybride retenue (Option 1 + raccourcis Laptop) :**
+- **En Vue Globale (`!selectedPlanetId && !selectedMissionId`) :** `useFrame` ne force plus `moveTo(0, 0, 0)` en continu. L'utilisateur peut explorer librement par **clic droit + glisser**, **`Maj` + clic gauche** (trackpad), **glisser à 2 doigts** (tactile) ou **`ZQSD` / `WASD`** (`e.code` indépendant AZERTY/QWERTY, vitesse proportionnelle à la distance caméra via `controls.truck()`).
+- **Bouton « Recentrer » (`isCameraPanned` / `recenterVersion`) :** Un vecteur statique `_liveTarget` vérifie dans `useFrame` (0 allocation, 0 re-render tant que l'état booléen ne change pas) si la cible s'est éloignée de plus de 2 unités de l'origine. Un bouton flottant « Recentrer » (et la touche `Échap`) déclenche alors `moveTo(0, 0, 0, true)` sans altérer le zoom ni l'angle utilisateur.
+- **Transition fluide vers un astre :** Lors de la sélection d'une planète ou d'une mission depuis une vue pannnée, `_currentTarget` est initialisé via `controls.getTarget(_currentTarget)` pour garantir un vol d'approche sans aucun saut.
+- **Amplitude polaire étendue (`maxPolarAngle = Math.PI - 0.12`) :** Permet de passer sous le plan de l'écliptique afin d'observer les inclinaisons orbitales 3D par la tranche.

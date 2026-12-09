@@ -75,3 +75,12 @@ Grâce à Zustand et la boucle `useFrame`, l'alternance entre les modes logarith
 - Les positions orbitales glissent doucement (*lerp*) de leur valeur logarithmique vers leur position réelle le long d'un vecteur radial.
 - La caméra effectue un zoom arrière proportionnel pour conserver un cadrage cohérent.
 
+---
+
+## 6. Inclinaisons Orbitales par Rapport au Plan de l'Écliptique
+Le commutateur d'échelle pilote également la géométrie 3D des plans orbitaux :
+- **Mode Ergonomique (`logarithmic`) :** Toutes les orbites sont projetées dans le plan horizontal (`y = 0`) pour maximiser la lisibilité schématique et le confort tactile sur smartphone.
+- **Mode Proportions Réelles (`real`) :** Chaque planète et son tracé `OrbitLine` appliquent son **inclinaison orbitale réelle $i$** (NASA, Terre = 0° par définition de l'écliptique, Mercure = 7,00°, Vénus = 3,39°, Saturne = 2,49°, Mars = 1,85°, Neptune = 1,77°, Jupiter = 1,30°, Uranus = 0,77°) ainsi que sa **longitude du nœud ascendant $\Omega$**.
+
+La fonction pure `setOrbitalPosition()` dans `src/utils/scale.ts` utilise l'argument de latitude $u = \theta - \Omega$ afin que la bascule entre *Ergonomique* et *Réelle* conserve exactement la même longitude écliptique sans saut azimutal, avec zéro allocation mémoire dans `useFrame` et zéro draw call supplémentaire.
+
