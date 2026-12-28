@@ -15,7 +15,7 @@ export interface ChangelogEntry {
   changes: ChangelogItem[];
 }
 
-export const APP_VERSION = '1.0.0-beta.3';
+export const APP_VERSION = '1.0.0-beta.4';
 
 /**
  * Déduit automatiquement le canal de publication à partir du numéro SemVer.
@@ -33,6 +33,26 @@ export function getReleaseChannel(version: string): ReleaseChannel {
  * Classé de la version la plus récente à la plus ancienne.
  */
 export const APP_CHANGELOG: ChangelogEntry[] = [
+  {
+    version: '1.0.0-beta.4',
+    date: '2026-12-28',
+    channel: 'beta',
+    title: 'Bêta 4 — Déplacement latéral (Pan), Recentrage & Inclinaisons orbitales réelles',
+    changes: [
+      {
+        type: 'feat',
+        text: 'Déplacement latéral libre (pan) en vue globale : clic droit + glisser, Maj + clic gauche (trackpad), glisser à 2 doigts sur mobile et touches ZQSD / WASD (AZERTY/QWERTY), accompagné d’un bouton flottant « Recentrer » (et raccourci Échap).',
+      },
+      {
+        type: 'feat',
+        text: 'Inclinaisons orbitales réelles (NASA) activées en mode Échelle Réelle : chaque planète et son tracé orbital respectent leur angle réel par rapport au plan de l’écliptique (ex. Mercure 7,0°, Vénus 3,4°, Saturne 2,5°), avec amplitude polaire étendue sous l’écliptique.',
+      },
+      {
+        type: 'docs',
+        text: 'Mise à jour du Guide des Commandes (gestes tactiles à 2 doigts, raccourcis souris/clavier de pan et description du mode Échelle Réelle).',
+      },
+    ],
+  },
   {
     version: '1.0.0-beta.3',
     date: '2026-12-08',
